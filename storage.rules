@@ -2,12 +2,30 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    // Admin check via a Firebase Auth custom claim (`admin: true`), not a
+    // Firestore lookup — Storage rules calling into Firestore ("cross-
+    // service rules") needs a project-owner-only IAM grant that isn't
+    // available here, same reason the dealer portal moved its own role
+    // checks onto custom claims (dealerRole/dealerSlug) earlier in this
+    // project. Set at admin-account creation (/api/staff) and backfilled
+    // for existing accounts — see adminClaims.js.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
     // Post images — publicly viewable (elswebsite displays them to
     // everyone), but only an admin can upload/replace/remove them.
     match /posts/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null &&
-        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+      allow write: if isAdmin();
+    }
+
+    // Product images (hero, item photos, content-block images) — same
+    // public-read/admin-write shape as posts/ above. Replaces the old
+    // base64-into-Firestore approach for the dashboard Products editor.
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Default deny everything else.

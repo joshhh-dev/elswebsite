@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AnimatePresence } from "framer-motion";
 import DealerAvatar from "../../components/DealerAvatar";
+import Button from "@/app/components/Button";
 import { rbpnDealers } from "@/lib/rbpnDealers";
 
 // Real "Philippine RBP Territory Coverage" map (see rbpn-territory-map.jpg),
@@ -24,6 +25,8 @@ export default function FindADealerPage() {
     const [showTypewriter, setShowTypewriter] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
     const [minimized, setMinimized] = useState(false);
+    const [expandedDealers, setExpandedDealers] = useState({});
+    const TERRITORY_PREVIEW_COUNT = 5;
 
   useEffect(() => {
     // Start typewriter 1.3s after main title appears
@@ -149,31 +152,55 @@ export default function FindADealerPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-              {rbpnDealers.map((dealer) => (
-                <div
-                  key={dealer.slug}
-                  className="bg-white rounded-xl border border-gray-200 p-4"
-                >
-                  <Link
-                    href={`/rbpn/${dealer.slug}`}
-                    className="font-semibold text-gray-800 hover:text-blue-600"
+              {rbpnDealers.map((dealer) => {
+                const isExpanded = !!expandedDealers[dealer.slug];
+                const territories = isExpanded
+                  ? dealer.territories
+                  : dealer.territories.slice(0, TERRITORY_PREVIEW_COUNT);
+                const hiddenCount = dealer.territories.length - TERRITORY_PREVIEW_COUNT;
+
+                return (
+                  <div
+                    key={dealer.slug}
+                    className="bg-white rounded-xl border border-gray-200 p-4"
                   >
-                    {dealer.aka}
-                  </Link>
-                  <ul className="mt-2 space-y-1 text-sm text-gray-600">
-                    {dealer.territories.map((territory, i) => (
-                      <li key={territory} className="flex items-center gap-2">
-                        <span
-                          className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${
-                            i === 0 ? "bg-amber-400" : "bg-green-400"
-                          }`}
-                        />
-                        {territory}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+                    <Link
+                      href={`/rbpn/${dealer.slug}`}
+                      className="font-semibold text-gray-800 hover:text-blue-600"
+                    >
+                      {dealer.aka}
+                    </Link>
+                    <ul className="mt-2 space-y-1 text-sm text-gray-600">
+                      {territories.map((territory, i) => (
+                        <li key={territory} className="flex items-center gap-2">
+                          <span
+                            className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${
+                              i === 0 ? "bg-amber-400" : "bg-green-400"
+                            }`}
+                          />
+                          {territory}
+                        </li>
+                      ))}
+                    </ul>
+                    {hiddenCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedDealers((prev) => ({
+                            ...prev,
+                            [dealer.slug]: !prev[dealer.slug],
+                          }))
+                        }
+                        className="mt-2 text-xs font-semibold text-blue-600 hover:underline"
+                      >
+                        {isExpanded
+                          ? "Show less"
+                          : `Show all ${dealer.territories.length} provinces (+${hiddenCount} more)`}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -223,6 +250,7 @@ export default function FindADealerPage() {
             {/* Minimize Button */}
             <button
               onClick={() => setMinimized(true)}
+              aria-label="Minimize"
               className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-lg"
             >
               ▬
@@ -236,30 +264,30 @@ export default function FindADealerPage() {
               Join our trusted RBPN dealer network and grow your business with us!
             </p>
 
-            <Link href="../rbpn-dealer">
-              <button className="bg-gradient-to-r from-blue-500 to-teal-400 text-white font-semibold px-6 py-3 rounded-xl w-full shadow-lg hover:shadow-2xl transition-all duration-300">
-                Apply Now
-              </button>
-            </Link>
+            <Button href="/rbpn-dealer" variant="primary" size="md" className="w-full">
+              Apply Now
+            </Button>
           </motion.div>
         </motion.div>
       )}
 
       {/* Minimized Bar */}
       {showPopup && minimized && (
-        <motion.div
+        <motion.button
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 50, opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white shadow-xl rounded-full px-6 py-3 cursor-pointer flex items-center justify-between z-50 max-w-sm w-[90%]"
+          type="button"
           onClick={() => setMinimized(false)}
+          aria-label="Expand: Become an RBPN Dealer"
+          className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white shadow-xl rounded-full px-6 py-3 flex items-center justify-between z-50 max-w-sm w-[90%]"
         >
           <span className="text-gray-800 font-medium">
             Become an RBPN Dealer
           </span>
           <span className="ml-4 text-gray-500">▲</span>
-        </motion.div>
+        </motion.button>
       )}
     </AnimatePresence>
     </main>

@@ -17,14 +17,14 @@ import {
 import { db } from "@/lib/firebase";
 import { useDashboard } from "@/lib/DashboardContext";
 import { logIfUnexpected } from "@/lib/logIfUnexpected";
-import { compressImageToDataUrl, MAX_DATA_URL_BYTES } from "@/lib/imageCompress";
+import { compressImageAndUpload } from "@/lib/imageCompress";
 import { PRODUCT_CATEGORIES } from "@/lib/productCategories";
 
 const EMPTY_PRODUCT = {
   name: "",
   slug: "",
   tagline: "",
-  heroImage: "",
+  heroImages: [],
   order: 0,
   template: "stacked",
   featuredOnHome: false,
@@ -60,17 +60,11 @@ function BlockEditor({ block, index, onChange, onRemove }) {
     setUploading(true);
     setUploadError("");
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      if (dataUrl.length > MAX_DATA_URL_BYTES) {
-        setUploadError(
-          "This image is still too large after compression. Try a smaller or simpler image."
-        );
-        return;
-      }
-      onChange({ ...block, url: dataUrl });
+      const url = await compressImageAndUpload(file);
+      onChange({ ...block, url });
     } catch (err) {
       console.error(err);
-      setUploadError("Couldn't process that image. Please try a different file.");
+      setUploadError(err.message || "Couldn't upload that image. Please try a different file.");
     } finally {
       setUploading(false);
     }
@@ -181,7 +175,7 @@ function BlockEditor({ block, index, onChange, onRemove }) {
             onChange={handleFileSelect}
             disabled={uploading}
           />
-          {uploading && <p className="subtitle">Processing image...</p>}
+          {uploading && <p className="subtitle">Uploading image...</p>}
           {uploadError && <p className="error-text">{uploadError}</p>}
           <input
             type="text"
@@ -294,12 +288,27 @@ function BlockEditor({ block, index, onChange, onRemove }) {
       )}
 
       {block.type === "relatedProducts" && (
-        <p className="subtitle" style={{ margin: 0 }}>
-          Automatically shows other published products sharing this product&apos;s Solutions-menu
-          category (see the Category field above) — nothing to configure here. If this product has
-          no category set, or no other published products share it, this section won&apos;t show
-          anything on the live page.
-        </p>
+        <div>
+          <input
+            type="text"
+            value={(block.relatedSlugs || []).join(", ")}
+            onChange={(e) =>
+              onChange({
+                ...block,
+                relatedSlugs: e.target.value
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+              })
+            }
+            placeholder="Curated product slugs in order, e.g. lms, muli, inteledisplay"
+          />
+          <p className="subtitle" style={{ margin: "4px 0 0" }}>
+            Leave blank to automatically show other published products sharing this product&apos;s
+            Solutions-menu category (see the Category field above) instead. If both this is blank and
+            no category is set (or shared), this section won&apos;t show anything on the live page.
+          </p>
+        </div>
       )}
     </div>
   );
@@ -315,17 +324,11 @@ function ProductItemEditor({ item, onChange, onRemove }) {
     setUploading(true);
     setUploadError("");
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      if (dataUrl.length > MAX_DATA_URL_BYTES) {
-        setUploadError(
-          "This image is still too large after compression. Try a smaller or simpler image."
-        );
-        return;
-      }
-      onChange({ ...item, image: dataUrl });
+      const url = await compressImageAndUpload(file);
+      onChange({ ...item, image: url });
     } catch (err) {
       console.error(err);
-      setUploadError("Couldn't process that image. Please try a different file.");
+      setUploadError(err.message || "Couldn't upload that image. Please try a different file.");
     } finally {
       setUploading(false);
     }
@@ -349,7 +352,7 @@ function ProductItemEditor({ item, onChange, onRemove }) {
         </p>
       )}
       <input type="file" accept="image/*" onChange={handleFileSelect} disabled={uploading} />
-      {uploading && <p className="subtitle">Processing image...</p>}
+      {uploading && <p className="subtitle">Uploading image...</p>}
       {uploadError && <p className="error-text">{uploadError}</p>}
 
       <input
@@ -385,7 +388,7 @@ function ProductEditor({ product, onSaved, onCancel, onDelete }) {
   const [name, setName] = useState(product.name);
   const [slug, setSlug] = useState(product.slug);
   const [tagline, setTagline] = useState(product.tagline || "");
-  const [heroImage, setHeroImage] = useState(product.heroImage || "");
+  const [heroImages, setHeroImages] = useState(product.heroImages || []);
   const [order, setOrder] = useState(product.order ?? 0);
   const [category, setCategory] = useState(product.category || "");
   const [template, setTemplate] = useState(product.template || "stacked");
@@ -416,7 +419,7 @@ function ProductEditor({ product, onSaved, onCancel, onDelete }) {
         ? { type: "advantages", label: "ADVANTAGES", headline: "", items: [""] }
         : type === "benefits"
         ? { type: "benefits", label: "BENEFITS TO LAUNDRY", headline: "", items: [{ title: "", description: "" }] }
-        : { type: "relatedProducts" };
+        : { type: "relatedProducts", relatedSlugs: [] };
     setBlocks((prev) => [...prev, shape]);
   };
 
@@ -430,24 +433,33 @@ function ProductEditor({ product, onSaved, onCancel, onDelete }) {
     setItems((prev) => [...prev, { ...EMPTY_PRODUCT_ITEM }]);
   };
 
-  const handleHeroSelect = async (e) => {
+  const handleHeroAdd = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = "";
     setHeroUploading(true);
     setError("");
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      if (dataUrl.length > MAX_DATA_URL_BYTES) {
-        setError("That hero image is still too large after compression. Try a smaller image.");
-        return;
-      }
-      setHeroImage(dataUrl);
+      const url = await compressImageAndUpload(file);
+      setHeroImages((prev) => [...prev, url]);
     } catch (err) {
       console.error(err);
-      setError("Couldn't process that image. Please try a different file.");
+      setError(err.message || "Couldn't upload that image. Please try a different file.");
     } finally {
       setHeroUploading(false);
     }
+  };
+  const removeHeroImage = (index) => {
+    setHeroImages((prev) => prev.filter((_, i) => i !== index));
+  };
+  const moveHeroImage = (index, direction) => {
+    setHeroImages((prev) => {
+      const next = [...prev];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
   };
 
   const save = async (status) => {
@@ -477,7 +489,7 @@ function ProductEditor({ product, onSaved, onCancel, onDelete }) {
         name: trimmedName,
         slug: trimmedSlug,
         tagline: tagline.trim(),
-        heroImage,
+        heroImages,
         order: Number(order) || 0,
         category,
         template,
@@ -597,17 +609,43 @@ function ProductEditor({ product, onSaved, onCancel, onDelete }) {
       </div>
 
       <div className="field">
-        <label>Hero image</label>
-        {heroImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={heroImage} alt="" className="block-image-preview" />
-        ) : (
+        <label>Hero images</label>
+        <p className="subtitle" style={{ margin: "0 0 12px" }}>
+          2+ photos show as an auto-rotating slideshow on the live page. 1 photo (or 0) renders as
+          today — a single static banner.
+        </p>
+        {heroImages.length === 0 && (
           <p className="subtitle" style={{ margin: "0 0 12px" }}>
-            No hero image uploaded yet.
+            No hero images uploaded yet.
           </p>
         )}
-        <input type="file" accept="image/*" onChange={handleHeroSelect} disabled={heroUploading} />
-        {heroUploading && <p className="subtitle">Processing image...</p>}
+        {heroImages.map((url, i) => (
+          <div key={url} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt="" className="block-image-preview" style={{ margin: 0 }} />
+            <button
+              type="button"
+              className="status-toggle-btn"
+              onClick={() => moveHeroImage(i, -1)}
+              disabled={i === 0}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="status-toggle-btn"
+              onClick={() => moveHeroImage(i, 1)}
+              disabled={i === heroImages.length - 1}
+            >
+              ↓
+            </button>
+            <button type="button" className="block-remove-btn" onClick={() => removeHeroImage(i)}>
+              Remove
+            </button>
+          </div>
+        ))}
+        <input type="file" accept="image/*" onChange={handleHeroAdd} disabled={heroUploading} />
+        {heroUploading && <p className="subtitle">Uploading image...</p>}
       </div>
 
       <div className="post-blocks">

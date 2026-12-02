@@ -22,7 +22,7 @@ async function getFeaturedProducts() {
           title: data.tagline || data.name,
           tag: data.name,
           href: `/${data.slug}`,
-          image: data.heroImage || "",
+          image: data.heroImages?.[0] || "",
           order: data.order ?? 0,
         };
       })

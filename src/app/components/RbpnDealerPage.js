@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { FaPaperPlane } from "react-icons/fa";
 import DealerAvatar from "@/app/components/DealerAvatar";
+import Button from "@/app/components/Button";
 import { getDealerBySlug } from "@/lib/rbpnDealers";
 
 /**
@@ -209,13 +210,16 @@ export default function RbpnDealerPage({ slug }) {
               className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none md:col-span-2"
             ></textarea>
 
-            <button
+            <Button
               type="submit"
               disabled={sending}
-              className="bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 transition flex items-center justify-center gap-2 md:col-span-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              variant="primary"
+              size="md"
+              rounded="full"
+              className="md:col-span-2"
             >
               <FaPaperPlane /> {sending ? "Sending..." : "Send Inquiry"}
-            </button>
+            </Button>
           </form>
 
           {submitted && (

@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Menu, X, ChevronDown, Search } from "lucide-react";
-import { PRODUCT_CATEGORIES } from "@/lib/productCategories";
+import { SOLUTIONS_MENU } from "@/lib/solutionsMenu";
+import Button from "./Button";
 
 // Simplified nav (Figma redesign) — Home / About Us / Solutions / Announcements
 // / Contact us. "Find a Dealer" and the Business Solutions pages (Business
@@ -18,7 +19,7 @@ const NAV_LINKS = [
   { href: "/quick-links/about", label: "About Us" },
 ];
 
-export default function Header({ products = [] }) {
+export default function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,22 +35,35 @@ export default function Header({ products = [] }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const isProductActive = products.some((p) => `/${p.slug}` === pathname);
-
-  // Groups products under the fixed "Solutions" categories (see
-  // productCategories.js) in a fixed display order, skipping any category
-  // with nothing published under it yet (e.g. Cleaning Solutions/System
-  // Solutions before their Figma-redesign phases ship real products) — an
-  // uncategorized product (category not yet set by the admin) simply
-  // doesn't appear in this menu.
-  const solutionsGroups = useMemo(
+  const isProductActive = useMemo(
     () =>
-      PRODUCT_CATEGORIES.map((category) => ({
-        category,
-        items: products.filter((p) => p.category === category),
-      })).filter((group) => group.items.length > 0),
-    [products]
+      SOLUTIONS_MENU.some((entry) =>
+        entry.items ? entry.items.some((item) => item.href === pathname) : entry.href === pathname
+      ),
+    [pathname]
   );
+
+  // Splits SOLUTIONS_MENU into 2 balanced columns for the desktop mega-menu.
+  // A plain CSS grid-cols-2 auto-flow alternates entries left/right in list
+  // order regardless of size — the 2 grouped entries (4 sub-items each) are
+  // much taller than the 3 single-link entries, so that would leave one
+  // column much taller than the other. Greedy longest-first bin-packing (by
+  // line count: items.length + 1 for the header line, or 1 for a direct link)
+  // keeps both columns close in height.
+  const solutionsColumns = useMemo(() => {
+    const columns = [[], []];
+    const weights = [0, 0];
+    const sorted = [...SOLUTIONS_MENU].sort(
+      (a, b) => (b.items?.length ?? 0) - (a.items?.length ?? 0)
+    );
+    sorted.forEach((entry) => {
+      const weight = entry.items ? entry.items.length + 1 : 1;
+      const lighter = weights[0] <= weights[1] ? 0 : 1;
+      columns[lighter].push(entry);
+      weights[lighter] += weight;
+    });
+    return columns;
+  }, []);
 
   const openDropdown = (key, setOpen) => {
     clearTimeout(closeTimers.current[key]);
@@ -116,10 +130,6 @@ export default function Header({ products = [] }) {
             </Link>
 
             {/* ===== Solutions mega-menu ===== */}
-            {/* Nothing to show (no product categorized yet) — omit the
-                trigger entirely rather than render a button whose
-                aria-expanded/chevron can flip open with no panel beneath it. */}
-            {solutionsGroups.length > 0 && (
             <div
               className="relative"
               onMouseEnter={() => openDropdown("products", setProductsOpen)}
@@ -146,45 +156,46 @@ export default function Header({ products = [] }) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute left-0 top-full mt-3 w-[32rem] max-w-[90vw] rounded-xl bg-brand-navy border border-white/10 shadow-xl overflow-hidden p-5 grid grid-cols-2 gap-x-6 gap-y-5"
+                    className="absolute left-0 top-full mt-3 w-[32rem] max-w-[90vw] rounded-xl bg-brand-navy border border-white/10 shadow-xl overflow-hidden p-5 grid grid-cols-2 gap-x-6"
                   >
-                    {solutionsGroups.map(({ category, items }) =>
-                      items.length === 1 ? (
-                        <Link
-                          key={category}
-                          href={`/${items[0].slug}`}
-                          className={`block text-sm font-semibold transition-colors ${
-                            pathname === `/${items[0].slug}` ? "text-white" : "text-gray-300 hover:text-white"
-                          }`}
-                        >
-                          {category}
-                        </Link>
-                      ) : (
-                        <div key={category}>
-                          <span className="block text-sm font-semibold text-white mb-2">{category}</span>
-                          <div className="flex flex-col gap-1.5">
-                            {items.map((product) => (
-                              <Link
-                                key={product.id}
-                                href={`/${product.slug}`}
-                                className={`text-sm transition-colors ${
-                                  pathname === `/${product.slug}`
-                                    ? "text-white"
-                                    : "text-gray-300 hover:text-white"
-                                }`}
-                              >
-                                {product.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      )
-                    )}
+                    {solutionsColumns.map((column, colIndex) => (
+                      <div key={colIndex} className="flex flex-col gap-5">
+                        {column.map((entry) =>
+                          !entry.items ? (
+                            <Link
+                              key={entry.label}
+                              href={entry.href}
+                              className={`block text-sm font-semibold transition-colors ${
+                                pathname === entry.href ? "text-white" : "text-gray-300 hover:text-white"
+                              }`}
+                            >
+                              {entry.label}
+                            </Link>
+                          ) : (
+                            <div key={entry.label}>
+                              <span className="block text-sm font-semibold text-white mb-2">{entry.label}</span>
+                              <div className="flex flex-col gap-1.5">
+                                {entry.items.map((item) => (
+                                  <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    className={`text-sm transition-colors ${
+                                      pathname === item.href ? "text-white" : "text-gray-300 hover:text-white"
+                                    }`}
+                                  >
+                                    {item.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    ))}
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-            )}
           </div>
 
           <div className="flex items-center gap-6">
@@ -197,12 +208,9 @@ export default function Header({ products = [] }) {
               Announcements
             </Link>
 
-            <Link
-              href="/quick-links/contact"
-              className="text-sm font-semibold tracking-wide bg-brand-blue hover:bg-blue-600 text-white px-5 py-2 rounded-full transition-colors"
-            >
+            <Button href="/quick-links/contact" variant="primary" size="sm" rounded="full">
               Contact us
-            </Link>
+            </Button>
 
             {/* Decorative for now — no site search index exists yet to wire
                 this up to; flagged as a known gap, not a fabricated feature. */}
@@ -220,6 +228,9 @@ export default function Header({ products = [] }) {
         <button
           className="md:hidden ml-auto text-white focus:outline-none"
           onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav-panel"
         >
           {menuOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
@@ -230,6 +241,7 @@ export default function Header({ products = [] }) {
         {menuOpen && (
           <motion.div
             key="mobile-menu"
+            id="mobile-nav-panel"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -251,69 +263,65 @@ export default function Header({ products = [] }) {
               ))}
 
               {/* Solutions (expandable) */}
-              {solutionsGroups.length > 0 && (
-                <>
-                  <button
-                    onClick={() => setMobileProductsOpen((v) => !v)}
-                    className={`flex items-center justify-between py-3 text-base font-medium border-b border-white/10 ${
-                      isProductActive ? "text-white" : "text-gray-300"
-                    }`}
-                  >
-                    Solutions
-                    <ChevronDown
-                      size={18}
-                      className={`transition-transform duration-300 ${mobileProductsOpen ? "rotate-180" : ""}`}
-                    />
-                  </button>
+              <button
+                onClick={() => setMobileProductsOpen((v) => !v)}
+                className={`flex items-center justify-between py-3 text-base font-medium border-b border-white/10 ${
+                  isProductActive ? "text-white" : "text-gray-300"
+                }`}
+              >
+                Solutions
+                <ChevronDown
+                  size={18}
+                  className={`transition-transform duration-300 ${mobileProductsOpen ? "rotate-180" : ""}`}
+                />
+              </button>
 
-                  <AnimatePresence>
-                    {mobileProductsOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="flex flex-col overflow-hidden bg-white/5 rounded-lg my-2 px-4 py-2"
-                      >
-                        {solutionsGroups.map(({ category, items }) => (
-                          <div key={category} className="py-2">
-                            {items.length === 1 ? (
-                              <Link
-                                href={`/${items[0].slug}`}
-                                onClick={() => setMenuOpen(false)}
-                                className={`text-sm font-semibold block ${
-                                  pathname === `/${items[0].slug}` ? "text-white" : "text-gray-200"
-                                }`}
-                              >
-                                {category}
-                              </Link>
-                            ) : (
-                              <>
-                                <span className="text-sm font-semibold text-gray-200 block mb-1.5">
-                                  {category}
-                                </span>
-                                <div className="flex flex-col gap-1.5 pl-3">
-                                  {items.map((product) => (
-                                    <Link
-                                      key={product.id}
-                                      href={`/${product.slug}`}
-                                      onClick={() => setMenuOpen(false)}
-                                      className={`text-sm block ${
-                                        pathname === `/${product.slug}` ? "text-white" : "text-gray-300"
-                                      }`}
-                                    >
-                                      {product.name}
-                                    </Link>
-                                  ))}
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </>
-              )}
+              <AnimatePresence>
+                {mobileProductsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="flex flex-col overflow-hidden bg-white/5 rounded-lg my-2 px-4 py-2"
+                  >
+                    {SOLUTIONS_MENU.map((entry) => (
+                      <div key={entry.label} className="py-2">
+                        {!entry.items ? (
+                          <Link
+                            href={entry.href}
+                            onClick={() => setMenuOpen(false)}
+                            className={`text-sm font-semibold block ${
+                              pathname === entry.href ? "text-white" : "text-gray-200"
+                            }`}
+                          >
+                            {entry.label}
+                          </Link>
+                        ) : (
+                          <>
+                            <span className="text-sm font-semibold text-gray-200 block mb-1.5">
+                              {entry.label}
+                            </span>
+                            <div className="flex flex-col gap-1.5 pl-3">
+                              {entry.items.map((item) => (
+                                <Link
+                                  key={item.href}
+                                  href={item.href}
+                                  onClick={() => setMenuOpen(false)}
+                                  className={`text-sm block ${
+                                    pathname === item.href ? "text-white" : "text-gray-300"
+                                  }`}
+                                >
+                                  {item.label}
+                                </Link>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {NAV_LINKS.slice(1).map((link) => (
                 <Link
@@ -338,13 +346,16 @@ export default function Header({ products = [] }) {
                 Announcements
               </Link>
 
-              <Link
+              <Button
                 href="/quick-links/contact"
                 onClick={() => setMenuOpen(false)}
-                className="mt-3 text-sm font-semibold tracking-wide bg-brand-blue hover:bg-blue-600 text-white px-5 py-3 rounded-full text-center transition-colors"
+                variant="primary"
+                size="sm"
+                rounded="full"
+                className="mt-3"
               >
                 Contact us
-              </Link>
+              </Button>
             </div>
           </motion.div>
         )}

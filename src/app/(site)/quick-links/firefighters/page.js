@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function FireFightersPage() {
@@ -118,9 +119,12 @@ export default function FireFightersPage() {
             solutions. Reduce contamination risks and extend gear lifespan with
             every wash.
           </p>
-          <button className="bg-white text-red-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition">
+          <Link
+            href="/quick-links/contact"
+            className="inline-block bg-white text-red-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition"
+          >
             Contact Us for Details
-          </button>
+          </Link>
         </motion.div>
       </section>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function LagoonPage() {
@@ -116,9 +117,12 @@ export default function LagoonPage() {
             Join the movement towards eco-responsible garment care with Lagoon
             Advanced Care — combining innovation, performance, and sustainability.
           </p>
-          <button className="bg-white text-cyan-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition">
+          <Link
+            href="/quick-links/contact"
+            className="inline-block bg-white text-cyan-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition"
+          >
             Learn More
-          </button>
+          </Link>
         </motion.div>
       </section>
     </main>

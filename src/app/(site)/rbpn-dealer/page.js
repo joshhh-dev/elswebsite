@@ -15,6 +15,7 @@ import {
 import { toast, ToastContainer, Slide } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { motion } from "framer-motion";
+import Button from "@/app/components/Button";
 import { rbpnDealers } from "@/lib/rbpnDealers";
 
 // Real marketing copy transcribed from the Figma redesign's "Building
@@ -185,7 +186,7 @@ export default function DealerPage() {
       />
 
       {/* Hero */}
-      <section className="max-w-4xl mx-auto px-6 pt-20 pb-14 text-center">
+      <section className="max-w-5xl mx-auto px-6 pt-20 pb-14 text-center">
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-gray-900 mb-3">
           Building Stronger Partnerships.
         </h1>
@@ -400,11 +401,13 @@ export default function DealerPage() {
           </div>
 
           {/* Submit Button */}
-          <button
+          <Button
             type="submit"
             disabled={sending}
-            className={`w-full bg-gradient-to-r from-blue-500 to-teal-400 text-white font-semibold py-3 rounded-full shadow-lg transition-all 
-              ${sending ? "opacity-70 cursor-not-allowed" : "hover:shadow-xl"}`}
+            variant="primary"
+            size="md"
+            rounded="full"
+            className="w-full"
           >
             {sending ? (
               <div className="flex items-center justify-center gap-2">
@@ -414,7 +417,7 @@ export default function DealerPage() {
             ) : (
               "Submit Application"
             )}
-          </button>
+          </Button>
         </form>
       </motion.section>
     </div>

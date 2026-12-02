@@ -70,8 +70,15 @@ export default function ProductItemsGrid({ items = [] }) {
               className="text-left bg-white rounded-2xl border border-border-muted shadow-sm overflow-hidden flex flex-col transition-shadow hover:shadow-lg cursor-pointer"
             >
               {item.image && (
+                // object-contain (not object-cover) — a cover crop on a non-square
+                // card box cuts off the top/bottom of square product photos (e.g.
+                // ProLS bottles), hiding the cap/base. Full image, letterboxed.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.image} alt={item.name} className="w-full h-48 object-cover" />
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="w-full h-48 object-contain bg-gray-50"
+                />
               )}
               <div className="p-6 flex-1 flex flex-col">
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">{item.name}</h3>

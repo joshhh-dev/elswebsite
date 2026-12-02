@@ -17,6 +17,11 @@ const SIZES = {
   lg: "px-12 py-6 text-xl",
 };
 
+const ROUNDED = {
+  xl: "rounded-xl",
+  full: "rounded-full",
+};
+
 /**
  * Shared CTA button/link. Renders a <Link> when `href` is given, otherwise a <button>.
  * Use this instead of re-declaring one-off Tailwind button classes per page.
@@ -25,12 +30,14 @@ export default function Button({
   href,
   variant = "primary",
   size = "md",
+  rounded = "xl",
   className = "",
   children,
   ...props
 }) {
-  const classes = `inline-flex items-center justify-center gap-2 rounded-xl font-semibold
-    transition-all duration-300 hover:scale-105 active:scale-95 ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  const classes = `inline-flex items-center justify-center gap-2 ${ROUNDED[rounded]} font-semibold
+    transition-all duration-300 hover:scale-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed
+    ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
 
   if (href) {
     return (

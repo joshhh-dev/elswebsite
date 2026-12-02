@@ -4,6 +4,7 @@ import ContentBlock from "@/app/components/ContentBlock";
 import ProductSplitLayout from "@/app/components/ProductSplitLayout";
 import ProductItemsGrid from "@/app/components/ProductItemsGrid";
 import ProductInquiryForm from "@/app/components/ProductInquiryForm";
+import SolutionsHero from "@/app/components/SolutionsHero";
 
 // Dynamic product page — renders any product the admin has published from
 // the RBPN Dealer Portal's "Products" section. Replaces the old per-product
@@ -53,14 +54,44 @@ export default async function ProductPage({ params }) {
 
   if (!product) notFound();
 
-  // Only fetched when actually needed — the relatedProducts block has no
-  // admin-entered data of its own, so siblings sharing this product's
-  // category are looked up here instead. Two equality filters need no
-  // composite index (see firestore.rules' similar metadata/inquiryFilters
-  // comment).
+  // Only fetched when actually needed. Two ways a relatedProducts block
+  // picks its cards: an explicit curated `relatedSlugs` list (used by the
+  // Solutions hub pages to show specific products in a specific order,
+  // regardless of category), or — when that's absent — the original
+  // behavior of auto-matching every other published sibling sharing this
+  // product's category. Two equality filters need no composite index (see
+  // firestore.rules' similar metadata/inquiryFilters comment).
   let relatedProducts = [];
-  const hasRelatedProductsBlock = (product.blocks || []).some((b) => b.type === "relatedProducts");
-  if (hasRelatedProductsBlock && product.category) {
+  const relatedProductsBlock = (product.blocks || []).find((b) => b.type === "relatedProducts");
+  if (relatedProductsBlock?.relatedSlugs?.length) {
+    try {
+      const snapshots = await Promise.all(
+        relatedProductsBlock.relatedSlugs.map((slug) =>
+          adminDb
+            .collection("products")
+            .where("slug", "==", slug)
+            .where("status", "==", "published")
+            .limit(1)
+            .get()
+        )
+      );
+      relatedProducts = snapshots
+        .filter((s) => !s.empty)
+        .map((s) => {
+          const d = s.docs[0];
+          const p = d.data();
+          return {
+            id: d.id,
+            slug: p.slug,
+            name: p.name,
+            tagline: p.tagline,
+            heroImage: p.heroImages?.[0],
+          };
+        });
+    } catch (err) {
+      console.error("Failed to load curated related products:", err);
+    }
+  } else if (relatedProductsBlock && product.category) {
     try {
       // Sorted/capped client-side rather than via orderBy("order") server-
       // side — two equality filters plus a sort on a third field needs a
@@ -81,7 +112,7 @@ export default async function ProductPage({ params }) {
           slug: p.slug,
           name: p.name,
           tagline: p.tagline,
-          heroImage: p.heroImage,
+          heroImage: p.heroImages?.[0],
         }));
     } catch (err) {
       console.error("Failed to load related products:", err);
@@ -97,40 +128,19 @@ export default async function ProductPage({ params }) {
           full-bleed edge-to-edge dark hero. Wrapped in a solid navy backdrop
           band so the (fixed, semi-transparent) header still has a dark
           background behind it instead of plain white — the old full-bleed
-          photo used to serve that role. Falls back to centered text with no
-          image card when a product has no hero image yet (e.g. LAC/ProLS,
-          which have no real content authored for them yet) — still on the
-          same navy backdrop, so the header stays legible either way. */}
+          photo used to serve that role. SolutionsHero falls back to centered
+          text with no image card when a product has no hero image yet —
+          still on the same navy backdrop, so the header stays legible
+          either way; it also drives the cross-page Solutions carousel
+          arrows for the 6 hub pages in SOLUTIONS_SEQUENCE. */}
       <div className="bg-brand-navy">
         <section className="max-w-6xl mx-auto px-6 pt-28 md:pt-36 pb-10 md:pb-16">
-          {product.heroImage ? (
-            <div className="relative rounded-3xl overflow-hidden h-[360px] md:h-[480px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={product.heroImage}
-                alt={product.name}
-                className="absolute inset-0 w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-8 md:p-12">
-                <h1 className="text-3xl md:text-5xl font-bold text-white drop-shadow-lg mb-2">
-                  {product.name}
-                </h1>
-                {product.tagline && (
-                  <p className="text-base md:text-xl text-gray-100 max-w-2xl drop-shadow-md">
-                    {product.tagline}
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="text-center py-10">
-              <h1 className="text-3xl md:text-5xl font-bold text-white mb-2">{product.name}</h1>
-              {product.tagline && (
-                <p className="text-base md:text-xl text-gray-200 max-w-2xl mx-auto">{product.tagline}</p>
-              )}
-            </div>
-          )}
+          <SolutionsHero
+            images={product.heroImages || []}
+            name={product.name}
+            tagline={product.tagline}
+            slug={product.slug}
+          />
         </section>
       </div>
 

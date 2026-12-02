@@ -16,7 +16,7 @@ import {
 import { db } from "@/lib/firebase";
 import { useDashboard } from "@/lib/DashboardContext";
 import { logIfUnexpected } from "@/lib/logIfUnexpected";
-import { compressImageToDataUrl, MAX_DATA_URL_BYTES } from "@/lib/imageCompress";
+import { compressImageAndUpload } from "@/lib/imageCompress";
 
 const EMPTY_POST = { title: "", blocks: [], status: "draft" };
 
@@ -31,17 +31,11 @@ function BlockEditor({ block, index, onChange, onRemove }) {
     setUploading(true);
     setUploadError("");
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      if (dataUrl.length > MAX_DATA_URL_BYTES) {
-        setUploadError(
-          "This image is still too large after compression. Try a smaller or simpler image."
-        );
-        return;
-      }
-      onChange({ ...block, url: dataUrl });
+      const url = await compressImageAndUpload(file, { pathPrefix: "posts" });
+      onChange({ ...block, url });
     } catch (err) {
       console.error(err);
-      setUploadError("Couldn't process that image. Please try a different file.");
+      setUploadError(err.message || "Couldn't upload that image. Please try a different file.");
     } finally {
       setUploading(false);
     }
@@ -79,7 +73,7 @@ function BlockEditor({ block, index, onChange, onRemove }) {
             onChange={handleFileSelect}
             disabled={uploading}
           />
-          {uploading && <p className="subtitle">Processing image...</p>}
+          {uploading && <p className="subtitle">Uploading image...</p>}
           {uploadError && <p className="error-text">{uploadError}</p>}
           <input
             type="text"

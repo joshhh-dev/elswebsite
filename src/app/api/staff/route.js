@@ -37,6 +37,12 @@ export async function POST(req) {
         password: randomTempPassword(),
       });
 
+      // `admin: true` custom claim — lets Storage security rules recognize
+      // this account without a Firestore lookup (see storage.rules), which
+      // would otherwise need a project-owner-only "cross-service rules" IAM
+      // grant this project doesn't have configured.
+      await adminAuth.setCustomUserClaims(userRecord.uid, { admin: true });
+
       await adminDb.collection("admins").doc(userRecord.uid).set({
         email,
         role,

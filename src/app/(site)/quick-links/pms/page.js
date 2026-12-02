@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function PMSPage() {
@@ -118,9 +119,12 @@ export default function PMSPage() {
             peace of mind with reliable, efficient, and long-lasting laundry
             systems.
           </p>
-          <button className="bg-white text-blue-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition">
+          <Link
+            href="/quick-links/contact"
+            className="inline-block bg-white text-blue-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition"
+          >
             Contact Us
-          </button>
+          </Link>
         </motion.div>
       </section>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function SpaGymSalonPage() {
@@ -117,9 +118,12 @@ export default function SpaGymSalonPage() {
             Transform your laundry operations with energy-efficient,
             hygiene-focused solutions designed for spas, gyms, and salons.
           </p>
-          <button className="bg-white text-teal-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition">
+          <Link
+            href="/quick-links/contact"
+            className="inline-block bg-white text-teal-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition"
+          >
             Learn More
-          </button>
+          </Link>
         </motion.div>
       </section>
     </main>

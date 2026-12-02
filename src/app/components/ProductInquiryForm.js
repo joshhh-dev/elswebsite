@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { FaPaperPlane, FaMapMarkedAlt, FaClock, FaShieldAlt, FaPaperclip } from "react-icons/fa";
 import { phLocations } from "@/lib/phLocations";
 import { INQUIRY_TYPES } from "@/app/components/InquiryCard";
+import Button from "@/app/components/Button";
 
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const ALLOWED_ATTACHMENT_TYPES = new Set([
@@ -272,14 +273,17 @@ export default function ProductInquiryForm({ product, items = [] }) {
               <p className="sm:col-span-2 text-red-600 text-sm -mt-2">{attachmentError}</p>
             )}
 
-            <button
+            <Button
               type="submit"
               disabled={sending}
               suppressHydrationWarning
-              className="justify-self-start bg-brand-blue text-white font-semibold py-3 px-8 rounded-full hover:bg-brand-blue-dark transition flex items-center justify-center gap-2 sm:col-span-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              variant="primary"
+              size="md"
+              rounded="full"
+              className="justify-self-start sm:col-span-2"
             >
               <FaPaperPlane /> {sending ? "Sending..." : "Send Message"}
-            </button>
+            </Button>
           </form>
 
           {submitted && (

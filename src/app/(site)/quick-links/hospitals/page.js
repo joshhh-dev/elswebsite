@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function HospitalsPage() {
@@ -117,9 +118,12 @@ export default function HospitalsPage() {
             Protect your patients, staff, and reputation with reliable laundry
             solutions that meet global healthcare standards.
           </p>
-          <button className="bg-white text-green-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition">
+          <Link
+            href="/quick-links/contact"
+            className="inline-block bg-white text-green-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition"
+          >
             Contact Us for a Consultation
-          </button>
+          </Link>
         </motion.div>
       </section>
     </main>

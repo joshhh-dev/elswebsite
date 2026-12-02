@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function HorecaPage() {
@@ -117,9 +118,12 @@ export default function HorecaPage() {
             From boutique hotels to large resorts — ensure your guests enjoy
             spotless comfort with every stay.
           </p>
-          <button className="bg-white text-blue-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition">
+          <Link
+            href="/quick-links/contact"
+            className="inline-block bg-white text-blue-700 font-semibold py-3 px-8 rounded-full shadow-md hover:bg-gray-100 transition"
+          >
             Contact Us Today
-          </button>
+          </Link>
         </motion.div>
       </section>
     </main>
