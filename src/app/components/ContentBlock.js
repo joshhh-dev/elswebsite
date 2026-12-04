@@ -13,7 +13,7 @@ import {
 // relatedProducts) are product-only in practice — posts' block editor never
 // creates them — but handling them here too costs nothing and keeps one
 // renderer in sync with one editor.
-export default function ContentBlock({ block, index, relatedProducts }) {
+export default function ContentBlock({ block, index, relatedProducts, isSolutionsHub }) {
   if (block.type === "keyFeatures") {
     return <KeyFeaturesBlock key={index} block={block} />;
   }
@@ -27,14 +27,31 @@ export default function ContentBlock({ block, index, relatedProducts }) {
   }
 
   if (block.type === "relatedProducts") {
-    return <RelatedProductsBlock key={index} relatedProducts={relatedProducts} />;
+    return (
+      <RelatedProductsBlock
+        key={index}
+        relatedProducts={relatedProducts}
+        isSolutionsHub={isSolutionsHub}
+      />
+    );
   }
 
   if (block.type === "text") {
     return (
-      <p key={index} className="text-gray-700 leading-relaxed whitespace-pre-wrap">
-        {block.content}
-      </p>
+      <div key={index}>
+        {block.heading && (
+          <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3">{block.heading}</h3>
+        )}
+        <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{block.content}</p>
+      </div>
+    );
+  }
+
+  if (block.type === "callout") {
+    return (
+      <div key={index} className="bg-blue-50 rounded-2xl p-8 md:p-10 text-center">
+        <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{block.content}</p>
+      </div>
     );
   }
 

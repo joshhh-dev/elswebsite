@@ -135,19 +135,25 @@ export default function Header() {
               onMouseEnter={() => openDropdown("products", setProductsOpen)}
               onMouseLeave={() => scheduleCloseDropdown("products", setProductsOpen)}
             >
-              <button
-                onClick={() => setProductsOpen((v) => !v)}
+              <div
                 className={`flex items-center gap-1 text-sm font-medium tracking-wide transition-colors ${
-                  isProductActive ? "text-white" : "text-gray-300 hover:text-white"
+                  isProductActive || pathname === "/solutions" ? "text-white" : "text-gray-300 hover:text-white"
                 }`}
-                aria-expanded={productsOpen}
               >
-                Solutions
-                <ChevronDown
-                  size={16}
-                  className={`transition-transform duration-300 ${productsOpen ? "rotate-180" : ""}`}
-                />
-              </button>
+                <Link href="/solutions">Solutions</Link>
+                <button
+                  type="button"
+                  onClick={() => setProductsOpen((v) => !v)}
+                  aria-label="Toggle Solutions menu"
+                  aria-expanded={productsOpen}
+                  className="p-1 -m-1"
+                >
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-300 ${productsOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+              </div>
 
               <AnimatePresence>
                 {productsOpen && (
@@ -262,19 +268,28 @@ export default function Header() {
                 </Link>
               ))}
 
-              {/* Solutions (expandable) */}
-              <button
-                onClick={() => setMobileProductsOpen((v) => !v)}
+              {/* Solutions (link + expandable submenu) */}
+              <div
                 className={`flex items-center justify-between py-3 text-base font-medium border-b border-white/10 ${
-                  isProductActive ? "text-white" : "text-gray-300"
+                  isProductActive || pathname === "/solutions" ? "text-white" : "text-gray-300"
                 }`}
               >
-                Solutions
-                <ChevronDown
-                  size={18}
-                  className={`transition-transform duration-300 ${mobileProductsOpen ? "rotate-180" : ""}`}
-                />
-              </button>
+                <Link href="/solutions" onClick={() => setMenuOpen(false)}>
+                  Solutions
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileProductsOpen((v) => !v)}
+                  aria-label="Toggle Solutions submenu"
+                  aria-expanded={mobileProductsOpen}
+                  className="p-1 -m-1"
+                >
+                  <ChevronDown
+                    size={18}
+                    className={`transition-transform duration-300 ${mobileProductsOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+              </div>
 
               <AnimatePresence>
                 {mobileProductsOpen && (

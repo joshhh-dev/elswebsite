@@ -51,7 +51,7 @@ function TextContent({ block }) {
   );
 }
 
-function SingleBlock({ block, relatedProducts }) {
+function SingleBlock({ block, relatedProducts, isSolutionsHub }) {
   return (
     <div className="max-w-4xl mx-auto w-full">
       {block.type === "image" && block.url ? (
@@ -69,7 +69,7 @@ function SingleBlock({ block, relatedProducts }) {
       ) : block.type === "benefits" ? (
         <BenefitsBlock block={block} />
       ) : block.type === "relatedProducts" ? (
-        <RelatedProductsBlock relatedProducts={relatedProducts} />
+        <RelatedProductsBlock relatedProducts={relatedProducts} isSolutionsHub={isSolutionsHub} />
       ) : (
         <TextContent block={block} />
       )}
@@ -77,7 +77,7 @@ function SingleBlock({ block, relatedProducts }) {
   );
 }
 
-export default function ProductSplitLayout({ blocks = [], relatedProducts }) {
+export default function ProductSplitLayout({ blocks = [], relatedProducts, isSolutionsHub }) {
   const sections = pairBlocks(blocks);
 
   return (
@@ -85,7 +85,14 @@ export default function ProductSplitLayout({ blocks = [], relatedProducts }) {
       <div className="max-w-6xl mx-auto flex flex-col gap-16">
         {sections.map((section, i) => {
           if (section.type === "single") {
-            return <SingleBlock key={i} block={section.block} relatedProducts={relatedProducts} />;
+            return (
+              <SingleBlock
+                key={i}
+                block={section.block}
+                relatedProducts={relatedProducts}
+                isSolutionsHub={isSolutionsHub}
+              />
+            );
           }
 
           const reverse = i % 2 === 1;

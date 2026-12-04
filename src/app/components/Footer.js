@@ -54,7 +54,10 @@ const LEGAL_LINKS = [
 // fabricated links.
 const COLUMNS = [
   { title: "Industries We Serve", links: INDUSTRIES_LINKS },
-  { title: "Our Solutions", links: OUR_SOLUTIONS_LINKS },
+  // Heading links to /solutions — the front door for the 6-page Solutions
+  // carousel (see solutionsHome.js) — while the sub-links below it jump
+  // straight to these 4 pages that aren't part of that carousel/sequence.
+  { title: "Our Solutions", href: "/solutions", links: OUR_SOLUTIONS_LINKS },
   { title: "Resources", links: [], placeholder: "Coming soon" },
   { title: "Support", links: SUPPORT_LINKS },
   { title: "About us", links: ABOUT_US_LINKS, placeholder: "More coming soon" },
@@ -139,7 +142,13 @@ export default function Footer() {
       <div className="border-t border-white/10 py-10 grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-10">
         {COLUMNS.map((column) => (
           <div key={column.title}>
-            <h3 className="text-sm font-semibold text-white mb-4">{column.title}</h3>
+            {column.href ? (
+              <Link href={column.href} className="block text-sm font-semibold text-white mb-4 hover:underline">
+                {column.title}
+              </Link>
+            ) : (
+              <h3 className="text-sm font-semibold text-white mb-4">{column.title}</h3>
+            )}
             <ul className="space-y-2.5 text-sm">
               {column.links.map((link) => (
                 <li key={link.href}>

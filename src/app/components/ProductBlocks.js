@@ -89,8 +89,52 @@ export function BenefitsBlock({ block }) {
 // relatedProducts has no admin-entered data — it's a position marker. The
 // actual sibling products (same category, published, excluding itself) are
 // looked up by the page server-side (see [slug]/page.js) and passed in here.
-export function RelatedProductsBlock({ relatedProducts = [] }) {
+//
+// isSolutionsHub (true only for the 6 "Solutions" hub pages — see
+// solutionsSequence.js) swaps the card to a full-bleed photo with the name/
+// tagline overlaid, instead of the default small inset photo on a white/gray
+// card — requested so the actual product photo is what's visible, not a
+// photo-in-a-white-box. Every other product page keeps the original card.
+export function RelatedProductsBlock({ relatedProducts = [], isSolutionsHub = false }) {
   if (relatedProducts.length === 0) return null;
+
+  if (isSolutionsHub) {
+    return (
+      <div>
+        <p className="text-brand-blue text-sm font-semibold tracking-wide uppercase mb-6">
+          Related Products
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+          {relatedProducts.map((p) => (
+            <Link
+              key={p.id}
+              href={`/${p.slug}`}
+              className="group relative block rounded-xl overflow-hidden h-40 md:h-48"
+            >
+              {p.heroImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={p.heroImage}
+                  alt={p.name}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gray-200" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+              <div className="absolute bottom-0 left-0 p-3 md:p-4">
+                <p className="font-semibold text-white text-sm md:text-base">{p.name}</p>
+                {p.tagline && (
+                  <p className="text-xs text-gray-200 mt-0.5 line-clamp-2">{p.tagline}</p>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <p className="text-brand-blue text-sm font-semibold tracking-wide uppercase mb-6">
