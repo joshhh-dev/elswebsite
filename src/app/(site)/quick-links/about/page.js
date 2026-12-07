@@ -28,7 +28,7 @@ export default function AboutPage() {
   return (
     <div className="bg-white text-gray-900">
       {/* ==== HERO ==== */}
-      <section className="max-w-5xl mx-auto px-6 pt-20 pb-16 text-center">
+      <section className="max-w-5xl mx-auto px-6 pt-28 md:pt-36 pb-16 text-center">
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
           ABOUT ELS PHILS., INC.
         </h1>

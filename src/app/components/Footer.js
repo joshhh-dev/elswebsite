@@ -91,7 +91,7 @@ export default function Footer() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-14 pb-10">
         <div>
           <div className="flex items-center gap-[-12px] mb-5">
-            <Image src="/assets/ELS_Logo_Brand.jpg" alt="ELS Logo" width={60} height={60} />
+            <Image src="/assets/ELS_Logo_Brand.png" alt="ELS Logo" width={60} height={60} />
             <h3 className="text-xl font-bold tracking-wide text-white">ELS Philippines Inc.</h3>
           </div>
           <p className="text-sm leading-relaxed text-gray-400 max-w-md">

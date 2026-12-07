@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Menu, X, ChevronDown, Search } from "lucide-react";
 import { SOLUTIONS_MENU } from "@/lib/solutionsMenu";
 import Button from "./Button";
@@ -21,19 +21,12 @@ const NAV_LINKS = [
 
 export default function Header() {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   // Keyed by dropdown name so any hover-dropdown shares one open/delayed-close
   // helper pair instead of each getting its own state+ref+timeout boilerplate.
   const closeTimers = useRef({});
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const isProductActive = useMemo(
     () =>
@@ -73,34 +66,25 @@ export default function Header() {
     closeTimers.current[key] = setTimeout(() => setOpen(false), 150);
   };
 
+  // Mobile menu panel's own (non-hover) link text, active vs idle, plus the
+  // border every mobile nav row shares.
+  const mobileBorderClass = "border-gray-200";
+  const mobileLinkClass = (active) => (active ? "text-brand-navy" : "text-gray-600");
+
+  // Desktop nav-link text color, active vs idle.
+  const navLinkClass = (active) => (active ? "text-brand-navy" : "text-gray-600 hover:text-brand-navy");
+
   return (
-    <header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ease-in-out ${
-        isScrolled
-          ? "bg-gradient-to-b from-black/90 via-black/70 to-black/40"
-          : "bg-gradient-to-b from-black/60 via-black/30 to-transparent"
-      }`}
-    >
+    <header className="fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-200 shadow-sm">
       <div className="flex items-center px-6 md:px-10 py-4 md:py-6">
         {/* ===== Logo (left) ===== */}
-        <Link href="/" className="flex items-center -space-x-2 shrink-0 group">
+        <Link href="/" className="flex items-center shrink-0 group">
           <Image
-            src="/assets/els_logo_spin.png"
-            alt="ELS Circle"
-            width={125}
-            height={80}
-            className="h-20 w-20 md:h-24 md:w-24 object-contain transition-transform duration-500 group-hover:scale-110 group-hover:rotate-360"
-            style={{ transformOrigin: "center" }}
-          />
-          <Image
-            src="/assets/no_logo.png"
+            src="/assets/ELS_Logo _2.png"
             alt="ELS Philippines Inc."
-            width={160}
-            height={80}
-            // no_logo.png is a white wordmark — legible over the dark hero
-            // images this transparent header floats above; may need a dark
-            // variant later for pages whose top is light-colored.
-            className="h-16 md:h-20 w-auto cursor-pointer transition-transform duration-500 group-hover:scale-110"
+            width={217}
+            height={115}
+            className="h-9 md:h-11 w-auto object-contain transition-transform duration-500 group-hover:scale-110"
           />
         </Link>
 
@@ -113,18 +97,18 @@ export default function Header() {
           <div className="flex items-center gap-8">
             <Link
               href="/"
-              className={`text-sm font-medium tracking-wide transition-colors ${
-                pathname === "/" ? "text-white" : "text-gray-300 hover:text-white"
-              }`}
+              className={`text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+                pathname === "/"
+              )}`}
             >
               Home
             </Link>
 
             <Link
               href="/quick-links/about"
-              className={`text-sm font-medium tracking-wide transition-colors ${
-                pathname === "/quick-links/about" ? "text-white" : "text-gray-300 hover:text-white"
-              }`}
+              className={`text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+                pathname === "/quick-links/about"
+              )}`}
             >
               About Us
             </Link>
@@ -136,9 +120,9 @@ export default function Header() {
               onMouseLeave={() => scheduleCloseDropdown("products", setProductsOpen)}
             >
               <div
-                className={`flex items-center gap-1 text-sm font-medium tracking-wide transition-colors ${
-                  isProductActive || pathname === "/solutions" ? "text-white" : "text-gray-300 hover:text-white"
-                }`}
+                className={`flex items-center gap-1 text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+                  isProductActive || pathname === "/solutions"
+                )}`}
               >
                 <Link href="/solutions">Solutions</Link>
                 <button
@@ -162,7 +146,7 @@ export default function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute left-0 top-full mt-3 w-[32rem] max-w-[90vw] rounded-xl bg-brand-navy border border-white/10 shadow-xl overflow-hidden p-5 grid grid-cols-2 gap-x-6"
+                    className="absolute left-0 top-full mt-3 w-[32rem] max-w-[90vw] rounded-xl border bg-white border-gray-200 shadow-xl overflow-hidden p-5 grid grid-cols-2 gap-x-6"
                   >
                     {solutionsColumns.map((column, colIndex) => (
                       <div key={colIndex} className="flex flex-col gap-5">
@@ -171,23 +155,25 @@ export default function Header() {
                             <Link
                               key={entry.label}
                               href={entry.href}
-                              className={`block text-sm font-semibold transition-colors ${
-                                pathname === entry.href ? "text-white" : "text-gray-300 hover:text-white"
-                              }`}
+                              className={`block text-sm font-semibold transition-colors ${navLinkClass(
+                                pathname === entry.href
+                              )}`}
                             >
                               {entry.label}
                             </Link>
                           ) : (
                             <div key={entry.label}>
-                              <span className="block text-sm font-semibold text-white mb-2">{entry.label}</span>
+                              <span className="block text-sm font-semibold mb-2 text-brand-navy">
+                                {entry.label}
+                              </span>
                               <div className="flex flex-col gap-1.5">
                                 {entry.items.map((item) => (
                                   <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`text-sm transition-colors ${
-                                      pathname === item.href ? "text-white" : "text-gray-300 hover:text-white"
-                                    }`}
+                                    className={`text-sm transition-colors ${navLinkClass(
+                                      pathname === item.href
+                                    )}`}
                                   >
                                     {item.label}
                                   </Link>
@@ -207,9 +193,9 @@ export default function Header() {
           <div className="flex items-center gap-6">
             <Link
               href="/announcements"
-              className={`text-sm font-medium tracking-wide transition-colors ${
-                pathname === "/announcements" ? "text-white" : "text-gray-300 hover:text-white"
-              }`}
+              className={`text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+                pathname === "/announcements"
+              )}`}
             >
               Announcements
             </Link>
@@ -223,7 +209,7 @@ export default function Header() {
             <button
               type="button"
               aria-label="Search"
-              className="text-gray-300 hover:text-white transition-colors"
+              className="transition-colors text-gray-600 hover:text-brand-navy"
             >
               <Search size={18} />
             </button>
@@ -232,7 +218,7 @@ export default function Header() {
 
         {/* ===== Mobile Menu Button ===== */}
         <button
-          className="md:hidden ml-auto text-white focus:outline-none"
+          className="md:hidden ml-auto focus:outline-none text-black"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
@@ -252,7 +238,7 @@ export default function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden overflow-hidden bg-brand-navy border-t border-white/10"
+            className="md:hidden overflow-hidden border-t bg-white border-gray-200"
           >
             <div className="flex flex-col px-6 py-4">
               {NAV_LINKS.slice(0, 1).map((link) => (
@@ -260,9 +246,9 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className={`py-3 text-base font-medium border-b border-white/10 ${
-                    pathname === link.href ? "text-white" : "text-gray-300"
-                  }`}
+                  className={`py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                    pathname === link.href
+                  )}`}
                 >
                   {link.label}
                 </Link>
@@ -270,9 +256,9 @@ export default function Header() {
 
               {/* Solutions (link + expandable submenu) */}
               <div
-                className={`flex items-center justify-between py-3 text-base font-medium border-b border-white/10 ${
-                  isProductActive || pathname === "/solutions" ? "text-white" : "text-gray-300"
-                }`}
+                className={`flex items-center justify-between py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                  isProductActive || pathname === "/solutions"
+                )}`}
               >
                 <Link href="/solutions" onClick={() => setMenuOpen(false)}>
                   Solutions
@@ -297,7 +283,7 @@ export default function Header() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="flex flex-col overflow-hidden bg-white/5 rounded-lg my-2 px-4 py-2"
+                    className="flex flex-col overflow-hidden rounded-lg my-2 px-4 py-2 bg-gray-100"
                   >
                     {SOLUTIONS_MENU.map((entry) => (
                       <div key={entry.label} className="py-2">
@@ -305,15 +291,15 @@ export default function Header() {
                           <Link
                             href={entry.href}
                             onClick={() => setMenuOpen(false)}
-                            className={`text-sm font-semibold block ${
-                              pathname === entry.href ? "text-white" : "text-gray-200"
-                            }`}
+                            className={`text-sm font-semibold block ${mobileLinkClass(
+                              pathname === entry.href
+                            )}`}
                           >
                             {entry.label}
                           </Link>
                         ) : (
                           <>
-                            <span className="text-sm font-semibold text-gray-200 block mb-1.5">
+                            <span className="text-sm font-semibold block mb-1.5 text-gray-700">
                               {entry.label}
                             </span>
                             <div className="flex flex-col gap-1.5 pl-3">
@@ -322,9 +308,7 @@ export default function Header() {
                                   key={item.href}
                                   href={item.href}
                                   onClick={() => setMenuOpen(false)}
-                                  className={`text-sm block ${
-                                    pathname === item.href ? "text-white" : "text-gray-300"
-                                  }`}
+                                  className={`text-sm block ${mobileLinkClass(pathname === item.href)}`}
                                 >
                                   {item.label}
                                 </Link>
@@ -343,9 +327,9 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className={`py-3 text-base font-medium border-b border-white/10 ${
-                    pathname === link.href ? "text-white" : "text-gray-300"
-                  }`}
+                  className={`py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                    pathname === link.href
+                  )}`}
                 >
                   {link.label}
                 </Link>
@@ -354,9 +338,9 @@ export default function Header() {
               <Link
                 href="/announcements"
                 onClick={() => setMenuOpen(false)}
-                className={`py-3 text-base font-medium border-b border-white/10 ${
-                  pathname === "/announcements" ? "text-white" : "text-gray-300"
-                }`}
+                className={`py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                  pathname === "/announcements"
+                )}`}
               >
                 Announcements
               </Link>

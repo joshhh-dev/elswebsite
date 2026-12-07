@@ -24,12 +24,13 @@ const NAV_DIRECTION_KEY = "solutionsHeroNavDirection";
 // prominent, edge-of-screen controls. Regular product pages keep the
 // original constrained hero untouched.
 //
-// `cardBorder` forces the opposite: the constrained rounded-card treatment
-// (with a blue border accent and a taller card) even on a page that's
-// normally full-bleed via SOLUTIONS_SEQUENCE. `fullBleed` opts a page that's
-// NOT in SOLUTIONS_SEQUENCE into that same wide, edge-to-edge treatment
-// (without gaining prev/next arrows, which stay tied to SOLUTIONS_SEQUENCE
-// membership) — used by /prols-products for its standalone logo banner.
+// `fullBleed` opts a page that's NOT in SOLUTIONS_SEQUENCE into that same
+// wide, edge-to-edge treatment (without gaining prev/next arrows, which stay
+// tied to SOLUTIONS_SEQUENCE membership) — used by /prols-products for its
+// standalone logo banner. Always object-cover (not object-contain) so a wide
+// screen never balloons the hero's height chasing the image's own aspect
+// ratio — it crops the image's decorative edges instead, which reads far
+// better than either side-gutters or a hero tall enough to fill the screen.
 //
 // Clicking a prev/next arrow stashes the direction in sessionStorage right
 // before the route change; once the destination page's Hero mounts, it reads
@@ -43,9 +44,7 @@ export default function SolutionsHero({
   name,
   tagline,
   slug,
-  imageFit = "cover",
   hideOverlay = false,
-  cardBorder = false,
   fullBleed = false,
 }) {
   const [index, setIndex] = useState(0);
@@ -80,7 +79,7 @@ export default function SolutionsHero({
 
   const sequenceIndex = SOLUTIONS_SEQUENCE.indexOf(slug);
   const inSequence = sequenceIndex !== -1;
-  const wide = (inSequence || fullBleed) && !cardBorder;
+  const wide = inSequence || fullBleed;
   const prevSlug = inSequence
     ? SOLUTIONS_SEQUENCE[(sequenceIndex - 1 + SOLUTIONS_SEQUENCE.length) % SOLUTIONS_SEQUENCE.length]
     : null;
@@ -99,20 +98,23 @@ export default function SolutionsHero({
   const content =
     images.length === 0 ? (
       <div className="text-center py-10">
-        <h1 className="text-3xl md:text-5xl font-bold text-white mb-2">{name}</h1>
-        {tagline && <p className="text-base md:text-xl text-gray-200 max-w-2xl mx-auto">{tagline}</p>}
+        <h1 className="text-3xl md:text-5xl font-bold text-brand-navy mb-2">{name}</h1>
+        {tagline && <p className="text-base md:text-xl text-gray-600 max-w-2xl mx-auto">{tagline}</p>}
       </div>
     ) : (
       <div
         className={
-          (wide
-            ? inSequence
-              ? "relative overflow-hidden w-full h-[400px] md:h-[520px]"
-              : "relative overflow-hidden w-full aspect-[16/9]"
-            : cardBorder
-            ? "relative rounded-3xl overflow-hidden h-[240px] md:h-[560px] border-4 border-brand-blue"
-            : "relative rounded-3xl overflow-hidden h-[360px] md:h-[480px]") +
-          (imageFit === "contain" ? " bg-brand-navy" : "")
+          wide
+            ? fullBleed
+              ? // Fluid height tracking the logo image's own ~16:9 aspect
+                // ratio continuously (56vw ≈ width/1.78) up to a cap, so it
+                // never balloons on a very wide screen while staying full-
+                // bleed (object-cover, no gutters) at realistic zoom levels —
+                // the priority call over never-crops-at-any-zoom, since only
+                // extreme browser zoom (e.g. ~33%) crops it more tightly.
+                "relative overflow-hidden w-full h-[clamp(200px,56vw,520px)]"
+              : "relative overflow-hidden w-full h-[400px] md:h-[520px]"
+            : "relative rounded-3xl overflow-hidden h-[360px] md:h-[480px]"
         }
       >
         {images.map((src, i) => (
@@ -121,9 +123,7 @@ export default function SolutionsHero({
             key={src}
             src={src}
             alt={name}
-            className={`absolute inset-0 w-full h-full object-center transition-opacity duration-700 ${
-              imageFit === "contain" ? "object-contain" : "object-cover"
-            }`}
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700"
             style={{ opacity: i === index ? 1 : 0 }}
           />
         ))}
@@ -194,19 +194,17 @@ export default function SolutionsHero({
 
   if (wide) {
     return (
-      <motion.div {...motionProps} className="pt-28 md:pt-36 pb-10 md:pb-16">
+      <motion.div
+        {...motionProps}
+        className={`pt-28 md:pt-36 ${inSequence ? "pb-10 md:pb-16" : "pb-2 md:pb-4"}`}
+      >
         {content}
       </motion.div>
     );
   }
 
   return (
-    <section
-      className={
-        (cardBorder ? "max-w-[1800px]" : "max-w-6xl") +
-        " mx-auto px-6 md:px-12 pt-28 md:pt-36 pb-10 md:pb-16"
-      }
-    >
+    <section className="max-w-6xl mx-auto px-6 pt-28 md:pt-36 pb-10 md:pb-16">
       <motion.div {...motionProps}>{content}</motion.div>
     </section>
   );

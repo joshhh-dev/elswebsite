@@ -13,7 +13,7 @@ import {
 // relatedProducts) are product-only in practice — posts' block editor never
 // creates them — but handling them here too costs nothing and keeps one
 // renderer in sync with one editor.
-export default function ContentBlock({ block, index, relatedProducts, isSolutionsHub }) {
+export default function ContentBlock({ block, index, relatedProducts, isSolutionsHub, splitHeading }) {
   if (block.type === "keyFeatures") {
     return <KeyFeaturesBlock key={index} block={block} />;
   }
@@ -37,6 +37,19 @@ export default function ContentBlock({ block, index, relatedProducts, isSolution
   }
 
   if (block.type === "text") {
+    // `splitHeading` puts the heading in its own narrower left column next
+    // to the paragraph instead of stacking it on top — used for the first
+    // text block on /prols and /prols-products, matching a Figma reference
+    // the user shared, where only the intro block gets this treatment.
+    if (splitHeading && block.heading) {
+      return (
+        <div key={index} className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-4 md:gap-10">
+          <h3 className="text-xl md:text-2xl font-bold text-gray-900">{block.heading}</h3>
+          <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{block.content}</p>
+        </div>
+      );
+    }
+
     return (
       <div key={index}>
         {block.heading && (

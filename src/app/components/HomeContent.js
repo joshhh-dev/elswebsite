@@ -43,7 +43,7 @@ export default function HomeContent({ solutions = [] }) {
   return (
     <main className="relative flex flex-col min-h-screen overflow-hidden">
       {/* ===== HERO SECTION ===== */}
-      <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-12 min-h-[130vh]">
+      <section className="relative flex flex-col items-center justify-center text-center px-6 md:px-12 pt-28 md:pt-36 min-h-[130vh]">
         {/* Background Image */}
         <motion.div
           className="absolute inset-0 -z-10 w-full h-full"

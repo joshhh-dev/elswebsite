@@ -177,21 +177,19 @@ export default async function ProductPage({ params }) {
       {/* A rounded, constrained-width image banner with the name/tagline
           overlaid bottom-left (per the Figma redesign's category-hub hero —
           see project_figma_redesign_phases.md, Phase 2), not the old
-          full-bleed edge-to-edge dark hero. Wrapped in a solid navy backdrop
-          band so the (fixed, semi-transparent) header still has a dark
-          background behind it instead of plain white — the old full-bleed
-          photo used to serve that role. SolutionsHero falls back to centered
-          text with no image card when a product has no hero image yet —
-          still on the same navy backdrop, so the header stays legible
-          either way; it also drives the cross-page Solutions carousel
-          arrows for the 6 hub pages in SOLUTIONS_SEQUENCE. */}
-      <div className="bg-brand-navy">
+          full-bleed edge-to-edge dark hero. Wrapped in a solid white backdrop
+          band to match the (now sitewide, solid) white header, so there's no
+          visible color seam in the small gap above the hero image.
+          SolutionsHero falls back to centered dark-on-white text when a
+          product has no hero image yet; it also drives the cross-page
+          Solutions carousel arrows for the 6 hub pages in
+          SOLUTIONS_SEQUENCE. */}
+      <div className="bg-white">
         <SolutionsHero
           images={product.slug === "prols-products" ? [PROLS_LOGO_URL] : product.heroImages || []}
           name={product.name}
           tagline={product.tagline}
           slug={product.slug}
-          imageFit={product.slug === "prols-products" ? "contain" : "cover"}
           hideOverlay={product.slug === "prols-products"}
           fullBleed={product.slug === "prols-products"}
         />
@@ -206,7 +204,11 @@ export default async function ProductPage({ params }) {
         />
       ) : (
         <section className="relative py-16 px-6 md:px-12 lg:px-20 bg-white">
-          <div className="max-w-4xl mx-auto flex flex-col gap-8">
+          <div
+            className={`mx-auto flex flex-col gap-8 ${
+              ["prols", "prols-products"].includes(product.slug) ? "max-w-6xl" : "max-w-4xl"
+            }`}
+          >
             {(product.blocks || []).map((block, i) => (
               <ContentBlock
                 key={i}
@@ -214,6 +216,7 @@ export default async function ProductPage({ params }) {
                 index={i}
                 relatedProducts={relatedProducts}
                 isSolutionsHub={isSolutionsHub}
+                splitHeading={["prols", "prols-products"].includes(product.slug) && i === 0}
               />
             ))}
           </div>
@@ -228,13 +231,13 @@ export default async function ProductPage({ params }) {
             </h2>
             <Link
               href="/prols-products"
-              className="group block mx-auto max-w-sm bg-white rounded-2xl border border-border-muted shadow-sm overflow-hidden hover:shadow-lg transition-shadow"
+              className="group block mx-auto max-w-xl bg-white rounded-2xl border border-border-muted shadow-sm overflow-hidden hover:shadow-lg transition-shadow"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={PROLS_LOGO_URL}
                 alt="Professional Laundry Solutions"
-                className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full aspect-[16/9] object-contain transition-transform duration-500 group-hover:scale-105"
               />
               <p className="py-4 font-semibold text-gray-900">Professional Laundry Solutions</p>
             </Link>

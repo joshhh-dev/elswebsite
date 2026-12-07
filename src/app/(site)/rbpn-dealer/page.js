@@ -186,7 +186,7 @@ export default function DealerPage() {
       />
 
       {/* Hero */}
-      <section className="max-w-5xl mx-auto px-6 pt-20 pb-14 text-center">
+      <section className="max-w-5xl mx-auto px-6 pt-28 md:pt-36 pb-14 text-center">
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-gray-900 mb-3">
           Building Stronger Partnerships.
         </h1>
