@@ -32,6 +32,11 @@ const NAV_DIRECTION_KEY = "solutionsHeroNavDirection";
 // ratio — it crops the image's decorative edges instead, which reads far
 // better than either side-gutters or a hero tall enough to fill the screen.
 //
+// `objectPosition` (CSS object-position, default "center") lets a page whose
+// banner has important content off-center (e.g. a logo/title sitting at the
+// image's left edge, as on /laundry-essentials) keep that content visible on
+// narrow viewports instead of being symmetrically cropped away.
+//
 // Clicking a prev/next arrow stashes the direction in sessionStorage right
 // before the route change; once the destination page's Hero mounts, it reads
 // that flag and slides itself in from the matching side (carousel-style),
@@ -46,6 +51,7 @@ export default function SolutionsHero({
   slug,
   hideOverlay = false,
   fullBleed = false,
+  objectPosition = "center",
 }) {
   const [index, setIndex] = useState(0);
   const hasSlideshow = images.length > 1;
@@ -123,8 +129,8 @@ export default function SolutionsHero({
             key={src}
             src={src}
             alt={name}
-            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700"
-            style={{ opacity: i === index ? 1 : 0 }}
+            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+            style={{ opacity: i === index ? 1 : 0, objectPosition }}
           />
         ))}
         {!hideOverlay && (

@@ -64,6 +64,12 @@ export default async function ProductPage({ params }) {
 
   if (!product) notFound();
 
+  // Products whose hero photo is itself a standalone branded banner (logo +
+  // title text already baked into the image, e.g. by a designer) get the
+  // same no-overlay, full-stretch treatment as /prols-products — an
+  // overlaid name/tagline would just duplicate text the image already has.
+  const isStandaloneBannerHero = ["prols-products", "laundry-essentials"].includes(product.slug);
+
   // The 6 "Solutions" hub pages get a full-bleed hero + full-bleed related-
   // product cards (no white padding); every other product page is unchanged.
   const isSolutionsHub = SOLUTIONS_SEQUENCE.includes(product.slug);
@@ -190,8 +196,9 @@ export default async function ProductPage({ params }) {
           name={product.name}
           tagline={product.tagline}
           slug={product.slug}
-          hideOverlay={product.slug === "prols-products"}
-          fullBleed={product.slug === "prols-products"}
+          hideOverlay={isStandaloneBannerHero}
+          fullBleed={isStandaloneBannerHero}
+          objectPosition={product.slug === "laundry-essentials" ? "left center" : "center"}
         />
       </div>
 
@@ -249,7 +256,10 @@ export default async function ProductPage({ params }) {
           categories={prolsProductsData.categories}
         />
       ) : (
-        <ProductItemsGrid items={product.items} />
+        <ProductItemsGrid
+          items={product.items}
+          detailBasePath={product.slug === "laundry-essentials" ? "/laundry-essentials" : undefined}
+        />
       )}
 
       <ProductInquiryForm
