@@ -120,7 +120,7 @@ export default function ProductInquiryForm({ product, items = [] }) {
   };
 
   return (
-    <section className="w-full bg-gray-50 py-16 px-6 md:px-12">
+    <section id="inquiry" className="w-full bg-gray-50 py-16 px-6 md:px-12">
       <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 rounded-3xl overflow-hidden shadow-xl">
         {/* ===== Left panel — dark, info ===== */}
         <motion.div

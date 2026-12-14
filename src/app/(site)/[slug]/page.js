@@ -71,10 +71,15 @@ export default async function ProductPage({ params }) {
   // overlaid name/tagline would just duplicate text the image already has.
   // clean-again's hero is the Clean Again sub-brand's own "cA" logo lockup
   // banner (extracted from the Figma source, same technique as the other
-  // two), not a generic product photo + overlay.
-  const isStandaloneBannerHero = ["prols-products", "laundry-essentials", "clean-again"].includes(
-    product.slug
-  );
+  // two), not a generic product photo + overlay. lms's hero is the
+  // LaundryshAPP banner supplied by the user (Downloads/system-solutions) —
+  // same diagonal-cut, wordmark-baked-in banner style as the others.
+  const isStandaloneBannerHero = [
+    "prols-products",
+    "laundry-essentials",
+    "clean-again",
+    "lms",
+  ].includes(product.slug);
 
   // The 6 "Solutions" hub pages get a full-bleed hero + full-bleed related-
   // product cards (no white padding); every other product page is unchanged.

@@ -1,5 +1,19 @@
 import Link from "next/link";
-import { Check, Wrench, ClipboardCheck, ShieldCheck, ArrowRight } from "lucide-react";
+import {
+  Check,
+  Wrench,
+  ClipboardCheck,
+  ShieldCheck,
+  ArrowRight,
+  Smartphone,
+  Users,
+  Target,
+  TrendingUp,
+  UserCheck,
+  Calendar,
+  Headphones,
+  Sprout,
+} from "lucide-react";
 
 // Small opt-in preset so a `benefits` block's items can each carry an
 // `icon` key (e.g. "equipment") and get a circular badge above the title —
@@ -8,6 +22,16 @@ const BENEFIT_ICONS = {
   equipment: Wrench,
   process: ClipboardCheck,
   care: ShieldCheck,
+  streamlined: ClipboardCheck,
+  monitoring: Smartphone,
+  coordination: Users,
+  accuracy: Target,
+  efficiency: TrendingUp,
+  customers: UserCheck,
+  online: Calendar,
+  secure: ShieldCheck,
+  support: Headphones,
+  growth: Sprout,
 };
 
 // Shared renderers for the 4 new product-page block types added for the
@@ -87,7 +111,11 @@ export function BenefitsBlock({ block }) {
       <div>
         <BlockLabelHeadline label={block.label} headline={block.headline} />
         {block.description && <p className="text-gray-700 mt-2 max-w-2xl">{block.description}</p>}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-8 text-center">
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 ${
+            items.length >= 8 ? "lg:grid-cols-5" : "lg:grid-cols-3"
+          } gap-8 mt-8 text-center`}
+        >
           {items.map((item, i) => {
             // A real brand-icon image (iconUrl) takes priority over the
             // lucide preset fallback — used when the admin/content has its
@@ -129,6 +157,109 @@ export function BenefitsBlock({ block }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+// Dark pricing-tier cards (e.g. LaundryshAPP's BASIC/PRO) — matches the
+// Figma reference's 2 side-by-side dark cards with an accent-colored
+// subtitle/CTA pill per tier. Each item's `accent` ("blue" | "lime") picks
+// the pill/underline color; `ctaHref` defaults to "#inquiry" (the generic
+// ProductInquiryForm anchor) so a tier's CTA just scrolls down to the same
+// form every other product page already has, no per-tier page needed.
+const PLAN_ACCENTS = {
+  blue: { text: "text-sky-400", pill: "bg-sky-500 text-white" },
+  lime: { text: "text-lime-400", pill: "bg-lime-400 text-gray-900" },
+};
+
+export function PlanCardsBlock({ block }) {
+  const items = block.items || [];
+  return (
+    <div>
+      <BlockLabelHeadline label={block.label} headline={block.headline} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8 max-w-3xl">
+        {items.map((item, i) => {
+          const accent = PLAN_ACCENTS[item.accent] || PLAN_ACCENTS.blue;
+          return (
+            <div key={i} className="bg-gray-900 rounded-2xl p-6 flex flex-col gap-3">
+              <h4 className="text-white text-xl font-bold">{item.title}</h4>
+              {item.subtitle && (
+                <p className={`text-xs font-semibold uppercase tracking-wide ${accent.text} pb-3 border-b border-white/10`}>
+                  {item.subtitle}
+                </p>
+              )}
+              <p className="text-gray-300 text-sm flex-1">{item.description}</p>
+              {item.ctaLabel && (
+                <Link
+                  href={item.ctaHref || "#inquiry"}
+                  className={`inline-block w-fit px-4 py-2 rounded-full text-sm font-semibold ${accent.pill}`}
+                >
+                  {item.ctaLabel}
+                </Link>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// BASIC-vs-PRO feature matrix (e.g. LaundryshAPP's "What you get" table,
+// taken from the user's printed feature-comparison sheet) — a teal header
+// row per tier column, a checkmark for included features and an em-dash for
+// features not in that tier.
+export function ComparisonTableBlock({ block }) {
+  const columns = block.columns || [];
+  const rows = block.rows || [];
+  return (
+    <div>
+      <BlockLabelHeadline label={block.label} headline={block.headline} />
+      {block.intro && (
+        <p className="text-gray-700 mt-3 max-w-3xl whitespace-pre-wrap">{block.intro}</p>
+      )}
+      {/* table-fixed + narrow fixed-width tier columns (instead of
+          min-w-[…]+overflow-x-auto) so BASIC/PRO stay on-screen at mobile
+          widths — a horizontally-scrolling table would hide the very
+          columns this block exists to compare. */}
+      <div className="mt-8 rounded-xl border border-gray-200 overflow-hidden">
+        <table className="w-full table-fixed text-left border-collapse">
+          <thead>
+            <tr className="bg-brand-teal text-white">
+              <th className="py-3 pl-3 pr-2 sm:px-4 font-semibold text-sm sm:text-base">Feature</th>
+              {columns.map((col, i) => (
+                <th
+                  key={i}
+                  className="py-3 px-1 sm:px-4 font-semibold text-center text-sm sm:text-base w-14 sm:w-24"
+                >
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr key={i} className={i % 2 === 1 ? "bg-blue-50/60" : "bg-white"}>
+                <td className="py-3 pl-3 pr-2 sm:px-4 text-gray-700 text-sm sm:text-base border-t border-gray-100">
+                  {row.feature}
+                </td>
+                {(row.values || []).map((v, ci) => (
+                  <td key={ci} className="py-3 px-1 sm:px-4 text-center border-t border-gray-100">
+                    {v ? (
+                      <Check size={18} className="inline text-brand-teal" />
+                    ) : (
+                      <span className="text-gray-300" aria-hidden="true">
+                        —
+                      </span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {block.footnote && <p className="text-xs text-gray-500 mt-3">{block.footnote}</p>}
     </div>
   );
 }

@@ -5,6 +5,8 @@ import {
   RelatedProductsBlock,
   SplitFeatureBlock,
   DualTextBlock,
+  PlanCardsBlock,
+  ComparisonTableBlock,
 } from "@/app/components/ProductBlocks";
 
 // Shared renderer for the block-array content model used by both the
@@ -34,6 +36,14 @@ export default function ContentBlock({ block, index, relatedProducts, isSolution
 
   if (block.type === "dualText") {
     return <DualTextBlock key={index} block={block} />;
+  }
+
+  if (block.type === "planCards") {
+    return <PlanCardsBlock key={index} block={block} />;
+  }
+
+  if (block.type === "comparisonTable") {
+    return <ComparisonTableBlock key={index} block={block} />;
   }
 
   if (block.type === "relatedProducts") {
