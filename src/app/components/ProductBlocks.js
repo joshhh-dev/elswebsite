@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, Wrench, ClipboardCheck, ShieldCheck, ArrowRight } from "lucide-react";
+
+// Small opt-in preset so a `benefits` block's items can each carry an
+// `icon` key (e.g. "equipment") and get a circular badge above the title —
+// existing benefits blocks with no `icon` field render exactly as before.
+const BENEFIT_ICONS = {
+  equipment: Wrench,
+  process: ClipboardCheck,
+  care: ShieldCheck,
+};
 
 // Shared renderers for the 4 new product-page block types added for the
 // Figma redesign (project_figma_redesign_phases.md, Phase 1) — used by both
@@ -71,6 +80,44 @@ export function AdvantagesBlock({ block }) {
 
 export function BenefitsBlock({ block }) {
   const items = block.items || [];
+  const hasIcons = items.some((item) => item.iconUrl || BENEFIT_ICONS[item.icon]);
+
+  if (hasIcons) {
+    return (
+      <div>
+        <BlockLabelHeadline label={block.label} headline={block.headline} />
+        {block.description && <p className="text-gray-700 mt-2 max-w-2xl">{block.description}</p>}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-8 text-center">
+          {items.map((item, i) => {
+            // A real brand-icon image (iconUrl) takes priority over the
+            // lucide preset fallback — used when the admin/content has its
+            // own designed icon set (e.g. Clean Again's), not just a generic
+            // stand-in.
+            const Icon = !item.iconUrl && BENEFIT_ICONS[item.icon];
+            return (
+              <div key={i} className="flex flex-col items-center">
+                {item.iconUrl ? (
+                  <span className="shrink-0 w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center mb-3 overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.iconUrl} alt="" className="w-9 h-9 object-contain" />
+                  </span>
+                ) : (
+                  Icon && (
+                    <span className="shrink-0 w-14 h-14 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center mb-3">
+                      <Icon size={24} />
+                    </span>
+                  )
+                )}
+                <p className="font-bold text-gray-900 text-sm">{item.title}</p>
+                <p className="text-gray-600 text-sm mt-1">{item.description}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <BlockLabelHeadline label={block.label} headline={block.headline} />
@@ -82,6 +129,71 @@ export function BenefitsBlock({ block }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+// A heading/body text panel (overlaid on a light card, matching the Figma
+// reference's grey callout box) beside a "designed for" bullet list and a
+// paragraph on the left, with a full-height photo on the right. Used for
+// "feature callout" sections that need a photo instead of an icon grid —
+// e.g. Clean Again's "Expand Your Services" section.
+export function SplitFeatureBlock({ block }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-stretch">
+      <div className="flex flex-col gap-6">
+        <div className="bg-gray-100 rounded-2xl p-6 md:p-8">
+          <h3 className="text-xl md:text-2xl font-bold text-gray-900 whitespace-pre-line">
+            {block.heading}
+          </h3>
+          {block.body && <p className="text-gray-600 mt-3">{block.body}</p>}
+        </div>
+        {block.listHeading && (
+          <div>
+            <h4 className="font-bold text-gray-900 mb-2">{block.listHeading}</h4>
+            <ul className="list-disc list-inside text-gray-700 space-y-1">
+              {(block.listItems || []).map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {block.paragraph && <p className="text-gray-700 leading-relaxed">{block.paragraph}</p>}
+      </div>
+      {block.image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={block.image}
+          alt={block.imageCaption || ""}
+          className="w-full h-full min-h-[320px] object-cover rounded-2xl"
+        />
+      )}
+    </div>
+  );
+}
+
+// Two text columns side by side (an intro + a contrasting "reframe" callout)
+// — each with its own colored italic heading, matching the Figma reference's
+// "Specialty Cleaning..." / "More Than Just Laundry" intro layout. Opt-in,
+// only used where a product's content actually has this shape.
+export function DualTextBlock({ block }) {
+  const Column = ({ col }) =>
+    col ? (
+      <div>
+        {col.heading && (
+          <h3 className={`text-xl md:text-2xl font-bold italic ${col.accent || "text-brand-blue"}`}>
+            {col.heading}
+          </h3>
+        )}
+        {col.subheading && <p className="font-semibold text-gray-700 mt-2">{col.subheading}</p>}
+        {col.body && <p className="text-gray-600 mt-2 leading-relaxed">{col.body}</p>}
+      </div>
+    ) : null;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
+      <Column col={block.left} />
+      <Column col={block.right} />
     </div>
   );
 }
@@ -127,6 +239,9 @@ export function RelatedProductsBlock({ relatedProducts = [], isSolutionsHub = fa
                 {p.tagline && (
                   <p className="text-xs text-gray-200 mt-0.5 line-clamp-2">{p.tagline}</p>
                 )}
+                <span className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-white bg-white/15 group-hover:bg-white/25 transition-colors rounded-full px-3 py-1">
+                  Learn More <ArrowRight size={12} />
+                </span>
               </div>
             </Link>
           ))}

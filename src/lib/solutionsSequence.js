@@ -16,3 +16,17 @@ export const SOLUTIONS_SEQUENCE = [
   "prols",
   "training-development",
 ];
+
+// The Clean Again sub-brand family (hub + its 4 machines) — not part of the
+// cross-page hero carousel loop above, but it gets the same full-bleed
+// related-product card treatment (see RelatedProductsBlock's isSolutionsHub
+// variant) on both the hub's "Specialized Solutions" row and each machine
+// page's "Explore More" row, matching the Figma reference for Phase 4 of
+// project_uiux_cleanup_phases.md's Solutions-hub-UI breakdown.
+export const CLEANING_SOLUTIONS_SLUGS = [
+  "clean-again",
+  "scarpavapor",
+  "sole-rebond",
+  "white-revive",
+  "cap-restore",
+];

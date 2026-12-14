@@ -31,7 +31,9 @@ export default function Header() {
   const isProductActive = useMemo(
     () =>
       SOLUTIONS_MENU.some((entry) =>
-        entry.items ? entry.items.some((item) => item.href === pathname) : entry.href === pathname
+        entry.items
+          ? entry.href === pathname || entry.items.some((item) => item.href === pathname)
+          : entry.href === pathname
       ),
     [pathname]
   );
@@ -163,9 +165,20 @@ export default function Header() {
                             </Link>
                           ) : (
                             <div key={entry.label}>
-                              <span className="block text-sm font-semibold mb-2 text-brand-navy">
-                                {entry.label}
-                              </span>
+                              {entry.href ? (
+                                <Link
+                                  href={entry.href}
+                                  className={`block text-sm font-semibold mb-2 transition-colors ${navLinkClass(
+                                    pathname === entry.href
+                                  )}`}
+                                >
+                                  {entry.label}
+                                </Link>
+                              ) : (
+                                <span className="block text-sm font-semibold mb-2 text-brand-navy">
+                                  {entry.label}
+                                </span>
+                              )}
                               <div className="flex flex-col gap-1.5">
                                 {entry.items.map((item) => (
                                   <Link
@@ -299,9 +312,21 @@ export default function Header() {
                           </Link>
                         ) : (
                           <>
-                            <span className="text-sm font-semibold block mb-1.5 text-gray-700">
-                              {entry.label}
-                            </span>
+                            {entry.href ? (
+                              <Link
+                                href={entry.href}
+                                onClick={() => setMenuOpen(false)}
+                                className={`text-sm font-semibold block mb-1.5 ${mobileLinkClass(
+                                  pathname === entry.href
+                                )}`}
+                              >
+                                {entry.label}
+                              </Link>
+                            ) : (
+                              <span className="text-sm font-semibold block mb-1.5 text-gray-700">
+                                {entry.label}
+                              </span>
+                            )}
                             <div className="flex flex-col gap-1.5 pl-3">
                               {entry.items.map((item) => (
                                 <Link

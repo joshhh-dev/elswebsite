@@ -3,6 +3,8 @@ import {
   AdvantagesBlock,
   BenefitsBlock,
   RelatedProductsBlock,
+  SplitFeatureBlock,
+  DualTextBlock,
 } from "@/app/components/ProductBlocks";
 
 // Shared renderer for the block-array content model used by both the
@@ -24,6 +26,14 @@ export default function ContentBlock({ block, index, relatedProducts, isSolution
 
   if (block.type === "benefits") {
     return <BenefitsBlock key={index} block={block} />;
+  }
+
+  if (block.type === "splitFeature") {
+    return <SplitFeatureBlock key={index} block={block} />;
+  }
+
+  if (block.type === "dualText") {
+    return <DualTextBlock key={index} block={block} />;
   }
 
   if (block.type === "relatedProducts") {

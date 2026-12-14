@@ -31,6 +31,11 @@ export const SOLUTIONS_MENU = [
   { label: "Installation & Projects", href: "/installation-design" },
   {
     label: "Cleaning Solutions",
+    // The group label itself links to the Clean Again hub page (built out
+    // in project_uiux_cleanup_phases.md's Phase 4) — unlike the other
+    // grouped entry above (Laundry Equipment Solutions has no single hub
+    // page of its own), this group's label is also a real page.
+    href: "/clean-again",
     items: [
       { label: "ScarpaVapor", href: "/scarpavapor" },
       { label: "Sole Rebond", href: "/sole-rebond" },

@@ -7,7 +7,8 @@ import ProductItemsGrid from "@/app/components/ProductItemsGrid";
 import ProlsProductsSection from "@/app/components/ProlsProductsSection";
 import ProductInquiryForm from "@/app/components/ProductInquiryForm";
 import SolutionsHero from "@/app/components/SolutionsHero";
-import { SOLUTIONS_SEQUENCE } from "@/lib/solutionsSequence";
+import ProductPhotoHero from "@/app/components/ProductPhotoHero";
+import { SOLUTIONS_SEQUENCE, CLEANING_SOLUTIONS_SLUGS } from "@/lib/solutionsSequence";
 
 // Dynamic product page — renders any product the admin has published from
 // the RBPN Dealer Portal's "Products" section. Replaces the old per-product
@@ -68,11 +69,28 @@ export default async function ProductPage({ params }) {
   // title text already baked into the image, e.g. by a designer) get the
   // same no-overlay, full-stretch treatment as /prols-products — an
   // overlaid name/tagline would just duplicate text the image already has.
-  const isStandaloneBannerHero = ["prols-products", "laundry-essentials"].includes(product.slug);
+  // clean-again's hero is the Clean Again sub-brand's own "cA" logo lockup
+  // banner (extracted from the Figma source, same technique as the other
+  // two), not a generic product photo + overlay.
+  const isStandaloneBannerHero = ["prols-products", "laundry-essentials", "clean-again"].includes(
+    product.slug
+  );
 
   // The 6 "Solutions" hub pages get a full-bleed hero + full-bleed related-
   // product cards (no white padding); every other product page is unchanged.
-  const isSolutionsHub = SOLUTIONS_SEQUENCE.includes(product.slug);
+  // The Clean Again family (hub + its 4 machine pages) also gets the
+  // full-bleed related-product CARDS (not the full-bleed hero — those pages
+  // keep their own constrained rounded-card hero/banner treatment).
+  const isSolutionsHub =
+    SOLUTIONS_SEQUENCE.includes(product.slug) || CLEANING_SOLUTIONS_SLUGS.includes(product.slug);
+
+  // The 4 Cleaning Solutions machine pages (not the clean-again hub itself)
+  // get a photo-beside-text hero matching the Figma reference's side-by-side
+  // layout (product photo on one side, name/tagline/intro/"X Difference"
+  // benefits on the other) instead of the generic full-bleed photo-banner
+  // hero — see ProductPhotoHero.js.
+  const isCleaningMachine =
+    CLEANING_SOLUTIONS_SLUGS.includes(product.slug) && product.slug !== "clean-again";
 
   // Only fetched when actually needed. Two ways a relatedProducts block
   // picks its cards: an explicit curated `relatedSlugs` list (used by the
@@ -125,6 +143,13 @@ export default async function ProductPage({ params }) {
       relatedProducts = siblingsSnapshot.docs
         .map((d) => ({ id: d.id, ...d.data() }))
         .filter((p) => p.id !== product.id)
+        // clean-again is the Cleaning Solutions category's own hub/landing
+        // page, not a sibling machine — its hero banner is a text-heavy
+        // brand lockup that doesn't read well as a small related-product
+        // thumbnail, and showing the hub alongside its own children is
+        // redundant. Excluded here (on the 4 machine pages); the hub's own
+        // page still shows all 4 machines via its own relatedProducts block.
+        .filter((p) => p.slug !== "clean-again")
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
         .slice(0, 4)
         .map((p) => ({
@@ -190,19 +215,39 @@ export default async function ProductPage({ params }) {
           product has no hero image yet; it also drives the cross-page
           Solutions carousel arrows for the 6 hub pages in
           SOLUTIONS_SEQUENCE. */}
-      <div className="bg-white">
-        <SolutionsHero
-          images={product.slug === "prols-products" ? [PROLS_LOGO_URL] : product.heroImages || []}
+      {isCleaningMachine ? (
+        <ProductPhotoHero
           name={product.name}
           tagline={product.tagline}
-          slug={product.slug}
-          hideOverlay={isStandaloneBannerHero}
-          fullBleed={isStandaloneBannerHero}
-          objectPosition={product.slug === "laundry-essentials" ? "left center" : "center"}
+          image={product.heroImages?.[0]}
+          logoUrl={product.logoUrl}
+          blocks={(product.blocks || []).filter((b) => b.type !== "relatedProducts")}
         />
-      </div>
+      ) : (
+        <div className="bg-white">
+          <SolutionsHero
+            images={product.slug === "prols-products" ? [PROLS_LOGO_URL] : product.heroImages || []}
+            name={product.name}
+            tagline={product.tagline}
+            slug={product.slug}
+            hideOverlay={isStandaloneBannerHero}
+            fullBleed={isStandaloneBannerHero}
+            objectPosition={
+              product.slug === "laundry-essentials"
+                ? "left center"
+                : product.slug === "clean-again"
+                  ? "right center"
+                  : "center"
+            }
+          />
+        </div>
+      )}
 
       {/* ===== CONTENT BLOCKS ===== */}
+      {/* For the 4 Cleaning Solutions machine pages, everything except the
+          relatedProducts block already rendered inside ProductPhotoHero above
+          (alongside the photo) — only relatedProducts still needs its own
+          full-width section here. */}
       {product.template === "split" ? (
         <ProductSplitLayout
           blocks={product.blocks || []}
@@ -216,7 +261,10 @@ export default async function ProductPage({ params }) {
               ["prols", "prols-products"].includes(product.slug) ? "max-w-6xl" : "max-w-4xl"
             }`}
           >
-            {(product.blocks || []).map((block, i) => (
+            {(isCleaningMachine
+              ? (product.blocks || []).filter((b) => b.type === "relatedProducts")
+              : product.blocks || []
+            ).map((block, i) => (
               <ContentBlock
                 key={i}
                 block={block}
