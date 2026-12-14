@@ -13,6 +13,19 @@ import {
   Calendar,
   Headphones,
   Sprout,
+  Shrink,
+  Move,
+  Plug,
+  Grid3x3,
+  Cpu,
+  CircuitBoard,
+  Activity,
+  Monitor,
+  Sun,
+  Droplet,
+  Weight,
+  Home,
+  CloudRain,
 } from "lucide-react";
 
 // Small opt-in preset so a `benefits` block's items can each carry an
@@ -32,6 +45,32 @@ const BENEFIT_ICONS = {
   secure: ShieldCheck,
   support: Headphones,
   growth: Sprout,
+  foldable: Shrink,
+  movable: Move,
+  plugPlay: Plug,
+};
+
+// Icon preset for `specGrid` blocks' items (InteLEDisplay's Indoor/Outdoor
+// spec rows) — a separate map from BENEFIT_ICONS since these are a visually
+// distinct block type, not a benefits-icon-grid variant.
+const SPEC_ICONS = {
+  display: Grid3x3,
+  copperWire: Cpu,
+  smd: CircuitBoard,
+  scan: Activity,
+  resolution: Monitor,
+  brightness: Sun,
+  protection: Droplet,
+  weight: Weight,
+  maintenance: Wrench,
+  controller: Cpu,
+};
+
+// Icon preset for `displayPicker` blocks' items (Indoor/Outdoor model-picker
+// cards).
+const PICKER_ICONS = {
+  home: Home,
+  cloudRain: CloudRain,
 };
 
 // Shared renderers for the 4 new product-page block types added for the
@@ -268,36 +307,85 @@ export function ComparisonTableBlock({ block }) {
 // reference's grey callout box) beside a "designed for" bullet list and a
 // paragraph on the left, with a full-height photo on the right. Used for
 // "feature callout" sections that need a photo instead of an icon grid —
-// e.g. Clean Again's "Expand Your Services" section.
+// e.g. Clean Again's "Expand Your Services" section. `imagePosition: "left"`
+// swaps the photo to the left column (e.g. InteLEDisplay's "One Display.
+// Many Business Possibilities." section); `highlight` renders an optional
+// icon callout box (e.g. "Built-in Novastar US20 Controller") below the
+// list/paragraph.
 export function SplitFeatureBlock({ block }) {
+  const HighlightIcon =
+    !block.highlight?.iconUrl && block.highlight?.icon && SPEC_ICONS[block.highlight.icon];
+  const textCol = (
+    <div className="flex flex-col gap-6">
+      <div className="bg-gray-100 rounded-2xl p-6 md:p-8">
+        {block.label && (
+          <p className="text-brand-blue text-xs font-semibold uppercase tracking-wide w-fit pb-2 mb-3 border-b-2 border-brand-blue">
+            {block.label}
+          </p>
+        )}
+        <h3 className="text-xl md:text-2xl font-bold text-gray-900 whitespace-pre-line">
+          {block.heading}
+        </h3>
+        {block.body && <p className="text-gray-600 mt-3">{block.body}</p>}
+      </div>
+      {block.listHeading && (
+        <div>
+          <h4 className="font-bold text-gray-900 mb-2">{block.listHeading}</h4>
+          <ul className="list-disc list-inside text-gray-700 space-y-1">
+            {(block.listItems || []).map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {block.paragraph && <p className="text-gray-700 leading-relaxed">{block.paragraph}</p>}
+      {block.highlight && (
+        <div className="bg-blue-50 rounded-2xl p-5 flex gap-4 items-start">
+          {block.highlight.iconUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={block.highlight.iconUrl} alt="" className="shrink-0 w-12 h-12" />
+          ) : (
+            HighlightIcon && (
+              <span className="shrink-0 w-12 h-12 rounded-full bg-brand-navy text-white flex items-center justify-center">
+                <HighlightIcon size={22} />
+              </span>
+            )
+          )}
+          <div>
+            {block.highlight.title && (
+              <p className="font-bold text-gray-900">{block.highlight.title}</p>
+            )}
+            {block.highlight.subtitle && (
+              <p className="font-semibold text-gray-700">{block.highlight.subtitle}</p>
+            )}
+            {block.highlight.description && (
+              <p className="text-gray-600 text-sm mt-1">{block.highlight.description}</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+  const photoCol = block.image && (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={block.image}
+      alt={block.imageCaption || ""}
+      className="w-full h-full min-h-[320px] object-cover rounded-2xl"
+    />
+  );
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-stretch">
-      <div className="flex flex-col gap-6">
-        <div className="bg-gray-100 rounded-2xl p-6 md:p-8">
-          <h3 className="text-xl md:text-2xl font-bold text-gray-900 whitespace-pre-line">
-            {block.heading}
-          </h3>
-          {block.body && <p className="text-gray-600 mt-3">{block.body}</p>}
-        </div>
-        {block.listHeading && (
-          <div>
-            <h4 className="font-bold text-gray-900 mb-2">{block.listHeading}</h4>
-            <ul className="list-disc list-inside text-gray-700 space-y-1">
-              {(block.listItems || []).map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {block.paragraph && <p className="text-gray-700 leading-relaxed">{block.paragraph}</p>}
-      </div>
-      {block.image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={block.image}
-          alt={block.imageCaption || ""}
-          className="w-full h-full min-h-[320px] object-cover rounded-2xl"
-        />
+      {block.imagePosition === "left" ? (
+        <>
+          {photoCol}
+          {textCol}
+        </>
+      ) : (
+        <>
+          {textCol}
+          {photoCol}
+        </>
       )}
     </div>
   );
@@ -402,6 +490,168 @@ export function RelatedProductsBlock({ relatedProducts = [], isSolutionsHub = fa
           </Link>
         ))}
       </div>
+    </div>
+  );
+}
+
+// A centered eyebrow/headline/description intro followed by a row of small
+// spec cards (icon + label, optionally + a bold value + a short description)
+// — e.g. InteLEDisplay Indoor/Outdoor's "WHY CHOOSE..." spec rows. Each
+// item's `icon` key is optional (falls back to no icon).
+export function SpecGridBlock({ block }) {
+  const items = block.items || [];
+  return (
+    <div>
+      <div className="text-center max-w-2xl mx-auto">
+        {block.eyebrow && (
+          <p className="text-brand-blue text-sm font-semibold tracking-wide uppercase mb-2">
+            {block.eyebrow}
+          </p>
+        )}
+        {block.headline && (
+          <h3 className="text-2xl md:text-3xl font-bold text-gray-900">{block.headline}</h3>
+        )}
+        {block.description && <p className="text-gray-600 mt-3">{block.description}</p>}
+      </div>
+      <div
+        className={`grid grid-cols-2 sm:grid-cols-3 ${
+          items.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+        } gap-4 mt-8`}
+      >
+        {items.map((item, i) => {
+          const Icon = !item.iconUrl && SPEC_ICONS[item.icon];
+          return (
+            <div
+              key={i}
+              className="border border-gray-200 rounded-xl p-4 text-center flex flex-col items-center"
+            >
+              {item.iconUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={item.iconUrl} alt="" className="w-11 h-11 mb-3" />
+              ) : (
+                Icon && (
+                  <span className="shrink-0 w-11 h-11 rounded-full bg-brand-navy text-white flex items-center justify-center mb-3">
+                    <Icon size={20} />
+                  </span>
+                )
+              )}
+              {item.label && (
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  {item.label}
+                </p>
+              )}
+              {item.value && <p className="text-base font-bold text-gray-900 mt-1">{item.value}</p>}
+              {item.description && (
+                <p className="text-xs text-gray-500 mt-1">{item.description}</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// A centered headline followed by a photo flanked by (or, on mobile, stacked
+// with) a dark pricing-style card per model — e.g. InteLEDisplay's "Choose
+// the Display for Your Space" Indoor/Outdoor picker. Each item links to its
+// own dedicated product page.
+export function DisplayPickerBlock({ block }) {
+  const items = block.items || [];
+  return (
+    <div>
+      {block.headline && (
+        <h3 className="text-2xl md:text-3xl font-bold text-gray-900 text-center mb-8">
+          {block.headline}
+        </h3>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        {items[0] && <DisplayPickerCard item={items[0]} />}
+        {block.image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={block.image}
+            alt=""
+            className="w-full h-64 md:h-full md:min-h-[360px] object-cover rounded-2xl order-first md:order-none"
+          />
+        )}
+        {items[1] && <DisplayPickerCard item={items[1]} />}
+      </div>
+    </div>
+  );
+}
+
+function DisplayPickerCard({ item }) {
+  const Icon = PICKER_ICONS[item.icon];
+  return (
+    <div className="bg-gray-900 rounded-2xl p-6 flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        {Icon && (
+          <span className="shrink-0 w-12 h-12 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center">
+            <Icon size={22} />
+          </span>
+        )}
+        <div>
+          {item.label && <p className="text-sky-400 font-semibold">{item.label}</p>}
+          {item.price && <p className="text-white text-2xl font-bold">{item.price}</p>}
+        </div>
+      </div>
+      {item.features?.length > 0 && (
+        <ul className="space-y-2">
+          {item.features.map((f, i) => (
+            <li key={i} className="flex items-start gap-2 text-gray-300 text-sm">
+              <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-sky-400 mt-1.5" aria-hidden="true" />
+              {f}
+            </li>
+          ))}
+        </ul>
+      )}
+      {item.href && (
+        <Link
+          href={item.href}
+          className="inline-flex items-center gap-2 w-fit mt-auto px-4 py-2 rounded-full bg-white text-gray-900 text-sm font-semibold"
+        >
+          More Info <ArrowRight size={16} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// Content callout panel — the original centered single-paragraph box (no
+// `heading`, used by /prols and /prols-products) plus an opt-in left-aligned
+// variant for a heading + multi-paragraph body (split on blank lines) and an
+// optional CTA pill button, e.g. InteLEDisplay's "Built to Be Seen..." info
+// box and its Indoor/Outdoor cross-link banners. `tone: "gray"` swaps the
+// default light-blue background for a light-gray one.
+export function CalloutBlock({ block }) {
+  const isLeft = Boolean(block.heading);
+  const bg = block.tone === "gray" ? "bg-gray-100" : "bg-blue-50";
+  const paragraphs = (block.content || "").split("\n\n").filter(Boolean);
+  return (
+    <div className={`${bg} rounded-2xl p-8 md:p-10 ${isLeft ? "" : "text-center"}`}>
+      {block.heading && (
+        <h3
+          className={`text-xl md:text-2xl font-bold mb-3 whitespace-pre-line ${
+            block.tone === "gray" ? "text-brand-blue" : "text-gray-900"
+          }`}
+        >
+          {block.heading}
+        </h3>
+      )}
+      {paragraphs.map((para, i) => (
+        <p key={i} className="text-gray-700 leading-relaxed mt-3 first:mt-0 whitespace-pre-wrap">
+          {para}
+        </p>
+      ))}
+      {block.ctaLabel && (
+        <Link
+          href={block.ctaHref || "#inquiry"}
+          className="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-full bg-brand-blue text-white font-semibold text-sm hover:bg-brand-blue-dark transition-colors"
+        >
+          {block.ctaLabel} <ArrowRight size={16} />
+        </Link>
+      )}
     </div>
   );
 }

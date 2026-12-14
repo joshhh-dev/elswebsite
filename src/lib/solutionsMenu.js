@@ -45,4 +45,11 @@ export const SOLUTIONS_MENU = [
   },
   { label: "Display/Ads Solutions", href: "/inteledisplay" },
   { label: "Training & Development", href: "/training-development" },
+  // 2026-12-14 additions — Laundry Solutions and RBPN are deliberately
+  // "Coming Soon" placeholders (user wants to deploy online before these are
+  // designed); MULI already has real CMS content (built earlier, previously
+  // only reachable from the Footer) so it links straight there.
+  { label: "Laundry Solutions", href: "/laundry-solutions" },
+  { label: "RBPN", href: "/rbpn-network" },
+  { label: "MULI", href: "/muli" },
 ];

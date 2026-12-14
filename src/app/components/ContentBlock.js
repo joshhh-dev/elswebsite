@@ -7,6 +7,9 @@ import {
   DualTextBlock,
   PlanCardsBlock,
   ComparisonTableBlock,
+  SpecGridBlock,
+  DisplayPickerBlock,
+  CalloutBlock,
 } from "@/app/components/ProductBlocks";
 
 // Shared renderer for the block-array content model used by both the
@@ -46,6 +49,14 @@ export default function ContentBlock({ block, index, relatedProducts, isSolution
     return <ComparisonTableBlock key={index} block={block} />;
   }
 
+  if (block.type === "specGrid") {
+    return <SpecGridBlock key={index} block={block} />;
+  }
+
+  if (block.type === "displayPicker") {
+    return <DisplayPickerBlock key={index} block={block} />;
+  }
+
   if (block.type === "relatedProducts") {
     return (
       <RelatedProductsBlock
@@ -81,11 +92,7 @@ export default function ContentBlock({ block, index, relatedProducts, isSolution
   }
 
   if (block.type === "callout") {
-    return (
-      <div key={index} className="bg-blue-50 rounded-2xl p-8 md:p-10 text-center">
-        <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{block.content}</p>
-      </div>
-    );
+    return <CalloutBlock key={index} block={block} />;
   }
 
   if (block.type === "list") {

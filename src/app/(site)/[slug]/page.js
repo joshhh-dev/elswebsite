@@ -74,12 +74,25 @@ export default async function ProductPage({ params }) {
   // two), not a generic product photo + overlay. lms's hero is the
   // LaundryshAPP banner supplied by the user (Downloads/system-solutions) —
   // same diagonal-cut, wordmark-baked-in banner style as the others.
+  // inteledisplay's hero is the InteLEDisplay™ wordmark banner, extracted
+  // (and precisely pixel-cropped) from the user's high-res Figma export
+  // (Downloads/Website/InteLEDisplay.png).
   const isStandaloneBannerHero = [
     "prols-products",
     "laundry-essentials",
     "clean-again",
     "lms",
+    "inteledisplay",
   ].includes(product.slug);
+
+  // The Indoor/Outdoor InteLEDisplay model pages (linked from the hub's
+  // "Choose the Display for Your Space" picker) get the same wide, full-
+  // bleed hero treatment as the 6 Solutions hubs, but keep the name/tagline
+  // text overlay (unlike isStandaloneBannerHero above) since their hero
+  // photos are clean lifestyle crops with no text baked in — the designer's
+  // own baked-in hero copy had a typo ("nay weather") so it's reproduced
+  // here as real, correctable text instead.
+  const isWideTextHero = ["inteledisplay-indoor", "inteledisplay-outdoor"].includes(product.slug);
 
   // The 6 "Solutions" hub pages get a full-bleed hero + full-bleed related-
   // product cards (no white padding); every other product page is unchanged.
@@ -236,7 +249,7 @@ export default async function ProductPage({ params }) {
             tagline={product.tagline}
             slug={product.slug}
             hideOverlay={isStandaloneBannerHero}
-            fullBleed={isStandaloneBannerHero}
+            fullBleed={isStandaloneBannerHero || isWideTextHero}
             objectPosition={
               product.slug === "laundry-essentials"
                 ? "left center"
@@ -276,7 +289,9 @@ export default async function ProductPage({ params }) {
                 index={i}
                 relatedProducts={relatedProducts}
                 isSolutionsHub={isSolutionsHub}
-                splitHeading={["prols", "prols-products"].includes(product.slug) && i === 0}
+                splitHeading={
+                  ["prols", "prols-products", "inteledisplay"].includes(product.slug) && i === 0
+                }
               />
             ))}
           </div>
