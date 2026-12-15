@@ -45,11 +45,13 @@ export const SOLUTIONS_MENU = [
   },
   { label: "Display/Ads Solutions", href: "/inteledisplay" },
   { label: "Training & Development", href: "/training-development" },
-  // 2026-12-14 additions — Laundry Solutions and RBPN are deliberately
-  // "Coming Soon" placeholders (user wants to deploy online before these are
-  // designed); MULI already has real CMS content (built earlier, previously
-  // only reachable from the Footer) so it links straight there.
-  { label: "Laundry Solutions", href: "/laundry-solutions" },
+  // 2026-12-14 additions — RBPN is deliberately a "Coming Soon" placeholder
+  // (user wants to deploy online before it's designed); MULI already has
+  // real CMS content (built earlier, previously only reachable from the
+  // Footer) so it links straight there. A separate "Laundry Solutions"
+  // top-level entry (2026-12-15) was dropped — it only ever pointed to
+  // /electrolux, which is already reachable via the nested "Electrolux"
+  // entry above, so it was a redundant duplicate link.
   { label: "RBPN", href: "/rbpn-network" },
   { label: "MULI", href: "/muli" },
 ];
