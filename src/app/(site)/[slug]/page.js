@@ -76,13 +76,19 @@ export default async function ProductPage({ params }) {
   // same diagonal-cut, wordmark-baked-in banner style as the others.
   // inteledisplay's hero is the InteLEDisplay™ wordmark banner, extracted
   // (and precisely pixel-cropped) from the user's high-res Figma export
-  // (Downloads/Website/InteLEDisplay.png).
+  // (Downloads/Website/InteLEDisplay.png). electrolux's hero is the real
+  // Electrolux product-lineup banner (brand logo already baked into the
+  // photo) from the user's Figma export (Downloads/electrolux) — the name/
+  // tagline overlay this page used to render was a plain text placeholder,
+  // not the real brand logo, so it's dropped in favor of the real banner;
+  // the tagline now appears as a heading in the body section below instead.
   const isStandaloneBannerHero = [
     "prols-products",
     "laundry-essentials",
     "clean-again",
     "lms",
     "inteledisplay",
+    "electrolux",
   ].includes(product.slug);
 
   // The Indoor/Outdoor InteLEDisplay model pages (linked from the hub's
@@ -326,7 +332,13 @@ export default async function ProductPage({ params }) {
       ) : (
         <ProductItemsGrid
           items={product.items}
-          detailBasePath={product.slug === "laundry-essentials" ? "/laundry-essentials" : undefined}
+          detailBasePath={
+            product.slug === "laundry-essentials"
+              ? "/laundry-essentials"
+              : product.slug === "electrolux"
+                ? "/electrolux"
+                : undefined
+          }
         />
       )}
 
