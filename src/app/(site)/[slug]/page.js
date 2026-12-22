@@ -249,6 +249,27 @@ export default async function ProductPage({ params }) {
         />
       ) : (
         <div className="bg-white">
+          {/* EMPOWER360 has no real hero photo yet (none supplied by the
+              user) — a plain decorative placeholder per the Figma
+              reference, which itself used a generic "image missing" glyph
+              here. Swap for a real photo once one exists; this is not meant
+              to be permanent. */}
+          {product.slug === "empower360" && (
+            <div className="max-w-6xl mx-auto px-6 pt-28 md:pt-36 flex justify-center">
+              <div className="w-48 h-40 md:w-56 md:h-48 rounded-2xl bg-gray-100 flex items-center justify-center overflow-hidden">
+                <svg viewBox="0 0 100 80" className="w-2/3 h-2/3" aria-hidden="true">
+                  <circle cx="30" cy="22" r="10" fill="#fbbf24" stroke="#1f2937" strokeWidth="2" />
+                  <path
+                    d="M5 70 L38 35 L55 55 L70 38 L95 70 Z"
+                    fill="#86efac"
+                    stroke="#1f2937"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          )}
           <SolutionsHero
             images={product.slug === "prols-products" ? [PROLS_LOGO_URL] : product.heroImages || []}
             name={product.name}

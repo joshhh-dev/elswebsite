@@ -133,6 +133,7 @@ export default function Header() {
                   aria-label="Toggle Solutions menu"
                   aria-expanded={productsOpen}
                   className="p-1 -m-1"
+                  suppressHydrationWarning
                 >
                   <ChevronDown
                     size={16}
@@ -223,6 +224,7 @@ export default function Header() {
               type="button"
               aria-label="Search"
               className="transition-colors text-gray-600 hover:text-brand-navy"
+              suppressHydrationWarning
             >
               <Search size={18} />
             </button>
@@ -236,6 +238,7 @@ export default function Header() {
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           aria-controls="mobile-nav-panel"
+          suppressHydrationWarning
         >
           {menuOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
@@ -282,6 +285,7 @@ export default function Header() {
                   aria-label="Toggle Solutions submenu"
                   aria-expanded={mobileProductsOpen}
                   className="p-1 -m-1"
+                  suppressHydrationWarning
                 >
                   <ChevronDown
                     size={18}

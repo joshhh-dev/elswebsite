@@ -14,6 +14,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@mapbox/geojson-rewind": "^0.6.0",
+    "d3-geo": "^3.1.2",
     "firebase": "^11.0.0",
     "firebase-admin": "^14.4.0",
     "framer-motion": "^12.23.22",

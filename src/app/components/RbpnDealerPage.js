@@ -2,25 +2,71 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { FaPaperPlane } from "react-icons/fa";
+import {
+  FaPaperPlane,
+  FaMapMarkerAlt,
+  FaUser,
+  FaPhoneAlt,
+  FaEnvelope,
+  FaFacebook,
+  FaMapMarkedAlt,
+  FaClock,
+  FaShieldAlt,
+} from "react-icons/fa";
 import DealerAvatar from "@/app/components/DealerAvatar";
 import Button from "@/app/components/Button";
+import { INQUIRY_TYPES, inquiryTypeLabel } from "@/app/components/InquiryCard";
+import { phLocations } from "@/lib/phLocations";
 import { getDealerBySlug } from "@/lib/rbpnDealers";
+
+const FEATURES = [
+  { icon: FaMapMarkedAlt, label: "Matched to the nearest RBPN partner" },
+  { icon: FaClock, label: "Fast response from a real dealer" },
+  { icon: FaShieldAlt, label: "No obligation, just information" },
+];
+
+function InfoRow({ icon: Icon, label, children }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="shrink-0 w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+        <Icon size={14} />
+      </span>
+      <div className="min-w-0">
+        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+          {label}
+        </div>
+        <div className="text-gray-800 font-medium break-words">{children}</div>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Shared dealer profile + inquiry form, rendered per RBPN dealer page
  * (src/app/rbpn/{slug}/page.js). Keeps all 19 dealer pages consistent and
  * pulling from the single rbpnDealers.js source of truth, instead of each
  * page re-implementing/hardcoding its own copy.
+ *
+ * Layout matches the user's Canva reference: a single profile card (logo +
+ * name + "Regional Business Partner" badge + area covered + contact info),
+ * followed by an inquiry form card styled like the site's shared
+ * ProductInquiryForm (dark info panel + light form panel) — but still
+ * submitting to this specific dealer via /api/rbpn-inquiry, not the
+ * nearest-match routing /api/product-inquiry uses, since the visitor is
+ * already looking at one dealer's own page.
  */
 export default function RbpnDealerPage({ slug }) {
   const dealer = getDealerBySlug(slug);
 
   const [form, setForm] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
     email: "",
     phone: "",
+    location: "",
+    inquiryType: "general",
     message: "",
   });
 
@@ -55,11 +101,13 @@ export default function RbpnDealerPage({ slug }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          user_name: form.name,
+          user_name: `${form.firstName} ${form.lastName}`.trim(),
           user_email: form.email,
           phone: form.phone,
           dealerSlug: dealer.slug,
-          message: `Phone: ${form.phone}\n\n${form.message}\n\n(Dealer: ${dealer.company} (${dealer.aka}), ${dealer.area})`,
+          message: `Inquiry type: ${inquiryTypeLabel(form.inquiryType)}\nVisitor location: ${
+            form.location || "(not provided)"
+          }\n\n${form.message}\n\n(Dealer: ${dealer.company} (${dealer.aka}), ${dealer.area})`,
         }),
       });
 
@@ -67,7 +115,15 @@ export default function RbpnDealerPage({ slug }) {
 
       setSubmitted(true);
       setTimeout(() => setSubmitted(false), 4000);
-      setForm({ name: "", email: "", phone: "", message: "" });
+      setForm({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        location: "",
+        inquiryType: "general",
+        message: "",
+      });
     } catch (err) {
       console.error(err);
       setError(true);
@@ -76,172 +132,225 @@ export default function RbpnDealerPage({ slug }) {
     }
   };
 
+  const territories = dealer.territories?.length ? dealer.territories : [dealer.area];
+
   return (
-    <main className="min-h-screen bg-gray-50 flex flex-col items-center">
-      <section className="py-20 px-6 max-w-4xl text-center">
-        <span className="inline-block bg-blue-100 text-blue-700 text-xs font-semibold tracking-wide uppercase px-3 py-1 rounded-full mb-4">
-          Regional Business Partner
-        </span>
+    <main className="min-h-screen bg-gray-50">
+      {/* Profile card */}
+      <section className="max-w-4xl mx-auto px-6 pt-28 md:pt-36 pb-10">
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 md:p-8">
+          <div className="flex flex-col sm:flex-row items-start gap-6">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden flex-shrink-0 bg-gray-50 border border-gray-100 flex items-center justify-center">
+              {dealer.logo ? (
+                <Image
+                  src={dealer.logo}
+                  alt={`${dealer.company} logo`}
+                  width={112}
+                  height={112}
+                  className="w-full h-full object-contain p-2"
+                />
+              ) : (
+                <DealerAvatar name={dealer.company} size={96} />
+              )}
+            </div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl font-bold text-gray-800 mb-6"
-        >
-          {dealer.company}
-        </motion.h1>
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+                {dealer.company}
+              </h1>
+              <span className="inline-block bg-blue-100 text-blue-700 text-xs font-semibold tracking-wide uppercase px-3 py-1 rounded-full mb-4">
+                Regional Business Partner
+              </span>
+              <div className="flex items-start gap-2 text-sm text-gray-600">
+                <FaMapMarkerAlt className="mt-0.5 text-blue-500 shrink-0" />
+                <div>
+                  <span className="font-semibold text-gray-700">Area Covered: </span>
+                  {territories.join(", ")}
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <DealerAvatar name={dealer.company} size={180} className="mb-6 mx-auto" />
+          <hr className="my-6 border-gray-200" />
 
-        <p className="text-gray-600 leading-relaxed mb-8">
-          {dealer.company} (also known as {dealer.aka}) is your trusted RBPN
-          partner for professional laundry equipment and solutions located in{" "}
-          {dealer.area}. We provide high-quality machines and support for both
-          commercial and self-service laundromats.
-        </p>
-
-        {/* Area Covered */}
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 mb-8 text-left max-w-2xl mx-auto">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-1">
-            Area Covered
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-4">
+            Contact Information
           </h2>
-          {dealer.territories?.length > 1 && (
-            <p className="text-xs text-gray-400 mb-3">
-              <span className="text-amber-500">●</span> Preferred Territory —
-              home base &nbsp;&nbsp;
-              <span className="text-green-500">●</span> Open for RBPN
-              Assignment, not yet formally served
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {(dealer.territories?.length ? dealer.territories : [dealer.area]).map(
-              (territory, i) => (
-                <span
-                  key={territory}
-                  className="inline-flex items-center gap-1.5 text-sm text-gray-700 bg-gray-100 rounded-full px-3 py-1"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+            {dealer.contactPerson && (
+              <InfoRow icon={FaUser} label="Contact Person">
+                {dealer.contactPerson}
+              </InfoRow>
+            )}
+            <InfoRow icon={FaPhoneAlt} label="Mobile Number">
+              {dealer.phone}
+            </InfoRow>
+            {dealer.email && (
+              <InfoRow icon={FaEnvelope} label="Email Address">
+                {dealer.email}
+              </InfoRow>
+            )}
+            {dealer.facebook && (
+              <InfoRow icon={FaFacebook} label="Facebook Page">
+                <a
+                  href={dealer.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:underline"
                 >
-                  <span
-                    className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${
-                      i === 0 ? "bg-amber-400" : "bg-green-400"
-                    }`}
-                  />
-                  {territory}
-                </span>
-              )
+                  {dealer.facebook}
+                </a>
+              </InfoRow>
             )}
           </div>
         </div>
-
-        {/* Contact Information */}
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 text-left max-w-2xl mx-auto">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-3">
-            Contact Information
-          </h2>
-          <p className="text-gray-700 font-medium">
-            📍 Location: {dealer.area}
-          </p>
-          {dealer.contactPerson && (
-            <p className="text-gray-700 font-medium mt-2">
-              🧑 Contact Person: {dealer.contactPerson}
-            </p>
-          )}
-          <p className="text-gray-700 font-medium mt-2">
-            📞 Mobile Number: {dealer.phone}
-          </p>
-          {dealer.email && (
-            <p className="text-gray-700 font-medium mt-2">
-              📧 Email Address: {dealer.email}
-            </p>
-          )}
-        </div>
       </section>
 
-      {/* Inquiry Form Section */}
-      <section className="w-full bg-white py-12 px-6 shadow-inner">
-        <div className="max-w-3xl mx-auto">
-          <motion.h2
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
+      {/* Inquiry Form */}
+      <section className="w-full px-6 pb-20">
+        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden shadow-xl">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-2xl font-semibold text-gray-800 mb-6 text-center"
+            className="bg-brand-navy text-white p-8 md:p-10 flex flex-col justify-center"
           >
-            Send an Inquiry
-          </motion.h2>
+            <span className="inline-block self-start bg-brand-blue text-white text-sm font-semibold px-5 py-2 rounded-full mb-6">
+              Inquire
+            </span>
+            <h2 className="text-2xl md:text-3xl font-bold leading-tight mb-4">
+              Do you have any questions?
+            </h2>
+            <p className="text-gray-300 leading-relaxed mb-8">
+              Whether you need product information or technical guidance, our
+              team is here to assist you.
+            </p>
 
-          <form
-            onSubmit={handleSubmit}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+            <div className="flex flex-col gap-4">
+              {FEATURES.map(({ icon: Icon, label }) => (
+                <div key={label} className="flex items-center gap-3">
+                  <span className="shrink-0 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+                    <Icon className="text-brand-cyan" />
+                  </span>
+                  <span className="text-gray-200">{label}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="bg-white p-8 md:p-10"
           >
-            <input
-              type="text"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Your Name"
-              required
-              className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-            />
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="Your Email"
-              required
-              className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-            />
-            <input
-              type="tel"
-              name="phone"
-              value={form.phone}
-              onChange={handleChange}
-              placeholder="Phone Number"
-              required
-              className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none md:col-span-2"
-            />
-            <textarea
-              name="message"
-              value={form.message}
-              onChange={handleChange}
-              placeholder="Write your message here..."
-              rows="5"
-              required
-              className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none md:col-span-2"
-            ></textarea>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input
+                type="text"
+                name="firstName"
+                value={form.firstName}
+                onChange={handleChange}
+                placeholder="First Name*"
+                required
+                className="border border-gray-300 bg-gray-100 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+              <input
+                type="text"
+                name="lastName"
+                value={form.lastName}
+                onChange={handleChange}
+                placeholder="Last Name*"
+                required
+                className="border border-gray-300 bg-gray-100 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="Email*"
+                required
+                className="border border-gray-300 bg-gray-100 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+              <input
+                type="tel"
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
+                placeholder="Phone*"
+                required
+                className="border border-gray-300 bg-gray-100 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+              <select
+                name="location"
+                value={form.location}
+                onChange={handleChange}
+                className="border border-gray-300 bg-gray-100 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 sm:col-span-2"
+              >
+                <option value="">Select your city/province</option>
+                {phLocations.map((loc) => (
+                  <option key={loc.name} value={loc.name}>
+                    {loc.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                name="inquiryType"
+                value={form.inquiryType}
+                onChange={handleChange}
+                className="border border-gray-300 bg-gray-100 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 sm:col-span-2"
+              >
+                {INQUIRY_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                name="message"
+                value={form.message}
+                onChange={handleChange}
+                placeholder="Write Message"
+                rows="5"
+                required
+                className="border border-gray-300 bg-gray-100 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none sm:col-span-2"
+              ></textarea>
 
-            <Button
-              type="submit"
-              disabled={sending}
-              variant="primary"
-              size="md"
-              rounded="full"
-              className="md:col-span-2"
-            >
-              <FaPaperPlane /> {sending ? "Sending..." : "Send Inquiry"}
-            </Button>
-          </form>
+              <Button
+                type="submit"
+                disabled={sending}
+                variant="primary"
+                size="md"
+                rounded="full"
+                className="justify-self-start sm:col-span-2"
+              >
+                <FaPaperPlane /> {sending ? "Sending..." : "Send Message"}
+              </Button>
+            </form>
 
-          {submitted && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-green-600 text-center mt-6 font-medium"
-            >
-              ✅ Your inquiry has been sent successfully!
-            </motion.p>
-          )}
+            {submitted && (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-green-600 mt-6 font-medium"
+              >
+                ✅ Your inquiry has been sent successfully!
+              </motion.p>
+            )}
 
-          {error && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-red-600 text-center mt-6 font-medium"
-            >
-              Something went wrong. Please try again, or reach us directly at{" "}
-              {dealer.phone}.
-            </motion.p>
-          )}
+            {error && (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-red-600 mt-6 font-medium"
+              >
+                Something went wrong. Please try again, or reach us directly at{" "}
+                {dealer.phone}.
+              </motion.p>
+            )}
+          </motion.div>
         </div>
       </section>
     </main>

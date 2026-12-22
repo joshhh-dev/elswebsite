@@ -131,8 +131,16 @@ export default function Footer() {
             type="email"
             placeholder="Enter your email"
             className="w-full sm:flex-1 rounded-full bg-white/5 border border-white/15 px-5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-white/30"
+            suppressHydrationWarning
           />
-          <Button type="submit" variant="primary" size="sm" rounded="full" className="shrink-0">
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            rounded="full"
+            className="shrink-0"
+            suppressHydrationWarning
+          >
             Subscribe
           </Button>
         </form>

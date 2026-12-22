@@ -14,9 +14,15 @@
 
 // lat/lng below are approximate city/province center coordinates — good
 // enough for "nearest dealer" heuristics, not for precision navigation.
+//
+// `regionColor`: matches the color-coded region grouping on the official
+// "Philippine RBP Territory Coverage" map (2026-12-17 version) — used to
+// tint each dealer's card on /rbpn so it visually matches the map at a
+// glance, without trying to reproduce the map's own fixed poster layout.
 export const rbpnDealers = [
   {
     slug: "naga",
+    regionColor: "orange",
     area: "Naga, Bicol",
     company: "FBH Hann Care Corporation",
     aka: "Hann Care",
@@ -31,9 +37,11 @@ export const rbpnDealers = [
   },
   {
     slug: "marikina",
+    regionColor: "rose",
     area: "Marikina",
     company: "Lucky 8 Laundry",
     aka: "Lucky 8",
+    logo: "/assets/rbpn-logo-marikina.png",
     phone: "+63 999 222 2162",
     owner: "Dennis Evalla",
     spouse: "Bresilda Evalla",
@@ -45,6 +53,7 @@ export const rbpnDealers = [
   },
   {
     slug: "cavite",
+    regionColor: "purple",
     area: "Cavite",
     company: "Integrated Biz Solutions",
     aka: "IBS",
@@ -59,9 +68,11 @@ export const rbpnDealers = [
   },
   {
     slug: "laguna",
+    regionColor: "purple",
     area: "Laguna",
     company: "One Rockford Enterprises",
     aka: "ORE",
+    logo: "/assets/rbpn-logo-laguna.png",
     phone: "+63 917 577 6830",
     owner: "Leo Estallo",
     spouse: "Jane Estallo",
@@ -73,9 +84,11 @@ export const rbpnDealers = [
   },
   {
     slug: "cebu",
+    regionColor: "amber",
     area: "Cebu",
     company: "Electro Multi Sales and Services",
     aka: "EMS",
+    logo: "/assets/rbpn-logo-cebu.png",
     phone: "+63 917 321 7858",
     owner: "Mario Sugarol",
     spouse: "Norma Sugarol",
@@ -87,9 +100,11 @@ export const rbpnDealers = [
   },
   {
     slug: "davao",
+    regionColor: "purple",
     area: "Davao",
     company: "PVA Marketing Solutions, OPC",
     aka: "LabaBox",
+    logo: "/assets/rbpn-logo-davao.png",
     phone: "+63 917 704 9491",
     owner: "Panela Ang",
     spouse: "Elmer Ang",
@@ -131,9 +146,11 @@ export const rbpnDealers = [
   },
   {
     slug: "manila",
+    regionColor: "rose",
     area: "Manila",
     company: "MRP Textile Care Co.",
     aka: "MRP",
+    logo: "/assets/rbpn-logo-manila.png",
     phone: "+63 917 818 0256",
     owner: "May Panganiban",
     spouse: "Rommel Panganiban",
@@ -145,9 +162,11 @@ export const rbpnDealers = [
   },
   {
     slug: "antique",
+    regionColor: "green",
     area: "Antique",
     company: "Esprutingkle Motors Corporation",
     aka: "Esprutingkle",
+    logo: "/assets/rbpn-logo-antique.png",
     phone: "+63 968 855 9609",
     owner: "Steven Estrella",
     spouse: "N/A",
@@ -159,9 +178,11 @@ export const rbpnDealers = [
   },
   {
     slug: "pangasinan",
+    regionColor: "blue",
     area: "Pangasinan",
     company: "Northern Star Consumer Goods Trading",
     aka: "LabaXpress",
+    logo: "/assets/rbpn-logo-pangasinan.png",
     phone: "+63 917 556 5588",
     owner: "Byron Macanlalay",
     spouse: "Mark Macanlalay",
@@ -173,9 +194,11 @@ export const rbpnDealers = [
   },
   {
     slug: "pampanga",
+    regionColor: "blue",
     area: "Pampanga",
     company: "Premio Laundry Machine Trading",
     aka: "Bubble Bee",
+    logo: "/assets/rbpn-logo-pampanga.png",
     phone: "+63 917 510 0726",
     owner: "Jessal De Mesa",
     spouse: "Anette De Mesa",
@@ -187,9 +210,11 @@ export const rbpnDealers = [
   },
   {
     slug: "quezoncity",
+    regionColor: "rose",
     area: "Quezon City",
     company: "BigZe Consumer Goods Trading",
     aka: "BigZe",
+    logo: "/assets/rbpn-logo-quezoncity.png",
     phone: "+63 927 553 2325",
     owner: "Buen Ragual",
     spouse: "Dennis Ragual",
@@ -201,9 +226,11 @@ export const rbpnDealers = [
   },
   {
     slug: "bohol",
+    regionColor: "green",
     area: "Bohol",
     company: "UCAN Laundry",
     aka: "UCAN",
+    logo: "/assets/rbpn-logo-bohol.png",
     phone: "+63 917 703 5366",
     owner: "Roy Balane",
     spouse: "Joy Balane",
@@ -215,9 +242,11 @@ export const rbpnDealers = [
   },
   {
     slug: "ilo-ilo",
+    regionColor: "green",
     area: "Iloilo",
     company: "JAMS Laundry Supplier and Equipment",
     aka: "JAMS",
+    logo: "/assets/rbpn-logo-ilo-ilo.png",
     phone: "+63 917 129 1895 / +63 950 916 5500",
     owner: "John Leonoras",
     spouse: "",
@@ -229,9 +258,11 @@ export const rbpnDealers = [
   },
   {
     slug: "bulacan",
+    regionColor: "blue",
     area: "Bulacan",
     company: "Prime Kinetic Enterprises Corp.",
     aka: "Prime Kinetic",
+    logo: "/assets/rbpn-logo-bulacan.png",
     phone: "+63 917 821 5674",
     owner: "Arwin De Jesus",
     spouse: "Lorelee I. De Jesus",
@@ -243,9 +274,11 @@ export const rbpnDealers = [
   },
   {
     slug: "quezonprovince",
+    regionColor: "purple",
     area: "Quezon Province",
     company: "Quezon Laundry Machine Trading",
     aka: "Quezon Laundry",
+    logo: "/assets/rbpn-logo-quezonprovince.png",
     phone: "+63 998 175 2171",
     owner: "Orlando Reyes",
     spouse: "Lani Reyes",
@@ -257,9 +290,11 @@ export const rbpnDealers = [
   },
   {
     slug: "tarlac",
+    regionColor: "blue",
     area: "Tarlac",
     company: "WishWash Laundry Solutions",
     aka: "Wish Wash",
+    logo: "/assets/rbpn-logo-tarlac.png",
     phone: "+63 927 047 3886",
     owner: "Richard Salas",
     spouse: "",
@@ -285,9 +320,11 @@ export const rbpnDealers = [
   },
   {
     slug: "batangas",
+    regionColor: "purple",
     area: "Batangas",
     company: "Racines Laundry Service",
     aka: "Racines",
+    logo: "/assets/rbpn-logo-batangas.png",
     phone: "+63 916 311 1141",
     owner: "Daudet Langwemy",
     spouse: "",
@@ -299,6 +336,7 @@ export const rbpnDealers = [
   },
   {
     slug: "bataan",
+    regionColor: "blue",
     area: "Bataan",
     company: "Spotless Solutions Laundry Services",
     aka: "Spotless",
@@ -313,6 +351,7 @@ export const rbpnDealers = [
   },
   {
     slug: "rizal",
+    regionColor: "purple",
     area: "Rizal",
     company: "Aphrodite Window Blinds Trading Corp.",
     aka: "Swiftly Clean",

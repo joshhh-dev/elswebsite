@@ -47,6 +47,7 @@ export default function LocationTabs() {
                 ? "bg-brand-navy text-white"
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
+            suppressHydrationWarning
           >
             {loc.label}
           </button>

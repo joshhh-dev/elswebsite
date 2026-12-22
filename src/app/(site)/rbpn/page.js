@@ -8,25 +8,26 @@ import { motion } from "framer-motion";
 import { AnimatePresence } from "framer-motion";
 import DealerAvatar from "../../components/DealerAvatar";
 import Button from "@/app/components/Button";
+import RbpnInteractiveMap from "@/app/components/RbpnInteractiveMap";
 import { rbpnDealers } from "@/lib/rbpnDealers";
 
-// Real "Philippine RBP Territory Coverage" map (see rbpn-territory-map.jpg),
-// transcribed per-dealer into rbpnDealers.js's `territories` field. The map
-// image is dense at mobile width, so this text list is the accessible/mobile
-// fallback, not just a caption.
+// Interactive version of the "Philippine RBP Territory Coverage" map (see
+// RbpnInteractiveMap.js + scripts/build-rbpn-map-data.mjs), joined per-dealer
+// against rbpnDealers.js's `territories` field. It's the sole way to browse
+// coverage by province now — the dealer-by-dealer territory list that used
+// to sit beside it was dropped in favor of making the map itself bigger.
 
 export default function FindADealerPage() {
   const dealers = rbpnDealers.map((dealer) => ({
     name: dealer.company,
     location: dealer.area,
     slug: dealer.slug,
+    logo: dealer.logo,
   }));
 
     const [showTypewriter, setShowTypewriter] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
     const [minimized, setMinimized] = useState(false);
-    const [expandedDealers, setExpandedDealers] = useState({});
-    const TERRITORY_PREVIEW_COUNT = 5;
 
   useEffect(() => {
     // Start typewriter 1.3s after main title appears
@@ -120,88 +121,18 @@ export default function FindADealerPage() {
           </h2>
           <p className="text-gray-600 text-center max-w-3xl mx-auto mb-4">
             Each Regional Business Partner has a Preferred Territory — their
-            home base, where they&apos;re the active local partner. Nearby
-            provinces shown as open are not yet formally served by any
-            partner; ELS may assign coverage there as the network grows —{" "}
+            home base, where they&apos;re the active local partner. Click or
+            tap any province below to see who covers it. Gray areas aren&apos;t
+            yet formally served by any partner; ELS may assign coverage there
+            as the network grows —{" "}
             <Link href="/rbpn-dealer" className="text-blue-600 underline">
               apply to become one
             </Link>
             .
           </p>
 
-          <div className="flex items-center justify-center gap-5 text-xs text-gray-500 mb-10">
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
-              Preferred Territory
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block w-2 h-2 rounded-full bg-green-400" />
-              Open for RBPN Assignment
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-            <div className="rounded-2xl overflow-hidden shadow-lg border border-gray-200 bg-white">
-              <Image
-                src="/assets/rbpn-territory-map.jpg"
-                alt="Philippine RBP Territory Coverage map"
-                width={680}
-                height={1290}
-                className="w-full h-auto"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-              {rbpnDealers.map((dealer) => {
-                const isExpanded = !!expandedDealers[dealer.slug];
-                const territories = isExpanded
-                  ? dealer.territories
-                  : dealer.territories.slice(0, TERRITORY_PREVIEW_COUNT);
-                const hiddenCount = dealer.territories.length - TERRITORY_PREVIEW_COUNT;
-
-                return (
-                  <div
-                    key={dealer.slug}
-                    className="bg-white rounded-xl border border-gray-200 p-4"
-                  >
-                    <Link
-                      href={`/rbpn/${dealer.slug}`}
-                      className="font-semibold text-gray-800 hover:text-blue-600"
-                    >
-                      {dealer.aka}
-                    </Link>
-                    <ul className="mt-2 space-y-1 text-sm text-gray-600">
-                      {territories.map((territory, i) => (
-                        <li key={territory} className="flex items-center gap-2">
-                          <span
-                            className={`inline-block w-2 h-2 rounded-full flex-shrink-0 ${
-                              i === 0 ? "bg-amber-400" : "bg-green-400"
-                            }`}
-                          />
-                          {territory}
-                        </li>
-                      ))}
-                    </ul>
-                    {hiddenCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedDealers((prev) => ({
-                            ...prev,
-                            [dealer.slug]: !prev[dealer.slug],
-                          }))
-                        }
-                        className="mt-2 text-xs font-semibold text-blue-600 hover:underline"
-                      >
-                        {isExpanded
-                          ? "Show less"
-                          : `Show all ${dealer.territories.length} provinces (+${hiddenCount} more)`}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+          <div className="max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-lg border border-gray-200 bg-white p-4 sm:p-6">
+            <RbpnInteractiveMap />
           </div>
         </div>
       </section>
@@ -222,6 +153,7 @@ export default function FindADealerPage() {
                 <div className="flex flex-col items-center">
                   <DealerAvatar
                     name={dealer.name}
+                    logoSrc={dealer.logo}
                     size={100}
                     className="mb-4 w-[90px] h-[90px] sm:w-[120px] sm:h-[120px]"
                   />

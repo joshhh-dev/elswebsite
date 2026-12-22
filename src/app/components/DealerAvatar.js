@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const COLORS = [
   "bg-brand-navy",
   "bg-brand-blue",
@@ -16,18 +18,31 @@ function initialsOf(name) {
 }
 
 /**
- * Circular initials avatar — used in place of a dealer logo image.
- * Several dealer logo files (partner1/2/3.png) don't exist in /public/assets,
- * so this avoids broken-image icons until real logos are supplied.
+ * Circular dealer avatar. Renders the dealer's real logo when `logoSrc` is
+ * supplied; otherwise falls back to a colored initials circle (several
+ * dealers still have no real logo file supplied yet, so this avoids
+ * broken-image icons for those). The colored circle background is kept even
+ * when a logo is shown — some of the real logo files are light/white text on
+ * a transparent background, which is unreadable on a plain white page.
  */
-export default function DealerAvatar({ name, size = 100, className = "" }) {
+export default function DealerAvatar({ name, logoSrc, size = 100, className = "" }) {
   const colorIndex = name.charCodeAt(0) % COLORS.length;
   return (
     <div
       style={{ width: size, height: size }}
-      className={`flex items-center justify-center rounded-full text-white font-bold ${COLORS[colorIndex]} ${className}`}
+      className={`flex items-center justify-center overflow-hidden rounded-full text-white font-bold ${COLORS[colorIndex]} ${className}`}
     >
-      <span style={{ fontSize: size * 0.32 }}>{initialsOf(name)}</span>
+      {logoSrc ? (
+        <Image
+          src={logoSrc}
+          alt={`${name} logo`}
+          width={size}
+          height={size}
+          className="w-[80%] h-[80%] object-contain"
+        />
+      ) : (
+        <span style={{ fontSize: size * 0.32 }}>{initialsOf(name)}</span>
+      )}
     </div>
   );
 }
