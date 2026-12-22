@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { X, ArrowRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -15,9 +16,11 @@ const PAGE_SIZE = 12; // a 4-col x 3-row grid on desktop — more than that page
 // - a search bar that filters within the active category
 // - a 4x3 grid of the active category's (filtered) items; more than 12
 //   matches pages through in batches of 12 via prev/next arrows
-// Every item, in the NxDoZ callout or the grid, opens the same lightbox
-// modal ProductItemsGrid uses elsewhere — this section lives on
-// /prols-products itself, so there's nowhere else to link a card to.
+// Every item here has its own slug (set via a one-off backend script, same
+// convention as Electrolux/Laundry Essentials items), so the NxDoZ callout
+// and every grid card link to their own /prols-products/<slug> detail page
+// instead of opening a modal. The lightbox below is kept only as a fallback
+// for the unlikely case a future item is added without a slug.
 export default function ProlsProductsSection({ dosingItem, categories = [] }) {
   const [activeCategory, setActiveCategory] = useState(categories[0]?.name ?? null);
   const [search, setSearch] = useState("");
@@ -58,28 +61,50 @@ export default function ProlsProductsSection({ dosingItem, categories = [] }) {
                   {dosingItem.description}
                 </p>
               )}
-              <button
-                type="button"
-                onClick={() => setSelected(dosingItem)}
-                className="inline-flex items-center gap-1.5 text-brand-blue font-semibold text-sm hover:gap-2.5 transition-all w-fit"
-              >
-                See How It Works <ArrowRight size={16} />
-              </button>
+              {dosingItem.slug ? (
+                <Link
+                  href={`/prols-products/${dosingItem.slug}`}
+                  className="inline-flex items-center gap-1.5 text-brand-blue font-semibold text-sm hover:gap-2.5 transition-all w-fit"
+                >
+                  See How It Works <ArrowRight size={16} />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSelected(dosingItem)}
+                  className="inline-flex items-center gap-1.5 text-brand-blue font-semibold text-sm hover:gap-2.5 transition-all w-fit"
+                >
+                  See How It Works <ArrowRight size={16} />
+                </button>
+              )}
             </div>
-            {dosingItem.image && (
-              <button
-                type="button"
-                onClick={() => setSelected(dosingItem)}
-                className="block rounded-2xl overflow-hidden h-56 shadow-sm"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={dosingItem.image}
-                  alt={dosingItem.name}
-                  className="w-full h-full object-cover"
-                />
-              </button>
-            )}
+            {dosingItem.image &&
+              (dosingItem.slug ? (
+                <Link
+                  href={`/prols-products/${dosingItem.slug}`}
+                  className="block rounded-2xl overflow-hidden h-56 shadow-sm"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={dosingItem.image}
+                    alt={dosingItem.name}
+                    className="w-full h-full object-cover"
+                  />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSelected(dosingItem)}
+                  className="block rounded-2xl overflow-hidden h-56 shadow-sm"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={dosingItem.image}
+                    alt={dosingItem.name}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
           </div>
         )}
 
@@ -153,28 +178,46 @@ export default function ProlsProductsSection({ dosingItem, categories = [] }) {
                   transition={{ duration: 0.25 }}
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
                 >
-                  {pageItems.map((item, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setSelected(item)}
-                      className="text-left bg-white rounded-2xl border border-border-muted shadow-sm overflow-hidden flex flex-col transition-shadow hover:shadow-lg"
-                    >
-                      {item.image && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-40 object-contain bg-gray-50"
-                        />
-                      )}
-                      <div className="p-4">
-                        <p className="text-sm font-semibold text-gray-900 line-clamp-2">
-                          {item.name}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
+                  {pageItems.map((item, i) => {
+                    const cardContent = (
+                      <>
+                        {item.image && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-full h-40 object-contain bg-gray-50"
+                          />
+                        )}
+                        <div className="p-4">
+                          <p className="text-sm font-semibold text-gray-900 line-clamp-2">
+                            {item.name}
+                          </p>
+                        </div>
+                      </>
+                    );
+                    const cardClassName =
+                      "text-left bg-white rounded-2xl border border-border-muted shadow-sm overflow-hidden flex flex-col transition-shadow hover:shadow-lg";
+
+                    return item.slug ? (
+                      <Link
+                        key={i}
+                        href={`/prols-products/${item.slug}`}
+                        className={cardClassName}
+                      >
+                        {cardContent}
+                      </Link>
+                    ) : (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSelected(item)}
+                        className={cardClassName}
+                      >
+                        {cardContent}
+                      </button>
+                    );
+                  })}
                 </motion.div>
               </AnimatePresence>
             )}
