@@ -83,6 +83,14 @@ export default async function ProductPage({ params }) {
   // tagline overlay this page used to render was a plain text placeholder,
   // not the real brand logo, so it's dropped in favor of the real banner;
   // the tagline now appears as a heading in the body section below instead.
+  // muli's hero is the "MYURBAN LAUNDRY" wordmark banner from the user's
+  // Figma export (Downloads/MULI) — same baked-in-logo treatment, and the
+  // tagline/subtitle already appear in the body section below (MuliContent).
+  // Unlike the others above, it passes its real image aspect ratio (see the
+  // SolutionsHero call below) instead of using the generic height clamp —
+  // the user asked for the whole photo to stay visible (ceiling lines, full
+  // machines, floor) with nothing cropped, while still spanning edge to edge
+  // like the Canva reference (no letterbox bars either).
   const isStandaloneBannerHero = [
     "prols-products",
     "laundry-essentials",
@@ -90,6 +98,7 @@ export default async function ProductPage({ params }) {
     "lms",
     "inteledisplay",
     "electrolux",
+    "muli",
   ].includes(product.slug);
 
   // The Indoor/Outdoor InteLEDisplay model pages (linked from the hub's
@@ -285,6 +294,7 @@ export default async function ProductPage({ params }) {
                   ? "right center"
                   : "center"
             }
+            aspectRatio={product.slug === "muli" ? "1920 / 843" : undefined}
           />
         </div>
       )}

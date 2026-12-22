@@ -52,6 +52,8 @@ export default function SolutionsHero({
   hideOverlay = false,
   fullBleed = false,
   objectPosition = "center",
+  objectFit = "cover",
+  aspectRatio,
 }) {
   const [index, setIndex] = useState(0);
   const hasSlideshow = images.length > 1;
@@ -112,16 +114,25 @@ export default function SolutionsHero({
         className={
           wide
             ? fullBleed
-              ? // Fluid height tracking the logo image's own ~16:9 aspect
-                // ratio continuously (56vw ≈ width/1.78) up to a cap, so it
-                // never balloons on a very wide screen while staying full-
-                // bleed (object-cover, no gutters) at realistic zoom levels —
-                // the priority call over never-crops-at-any-zoom, since only
-                // extreme browser zoom (e.g. ~33%) crops it more tightly.
-                "relative overflow-hidden w-full h-[clamp(200px,56vw,520px)]"
+              ? aspectRatio
+                ? // When the real image's own aspect ratio is known, size the
+                  // container to match it exactly instead of the generic
+                  // height clamp below — the box's shape always equals the
+                  // image's shape, so object-cover never has anything to
+                  // crop while still spanning the full page width edge to
+                  // edge (no letterbox bars either).
+                  "relative overflow-hidden w-full"
+                : // Fluid height tracking the logo image's own ~16:9 aspect
+                  // ratio continuously (56vw ≈ width/1.78) up to a cap, so it
+                  // never balloons on a very wide screen while staying full-
+                  // bleed (object-cover, no gutters) at realistic zoom levels —
+                  // the priority call over never-crops-at-any-zoom, since only
+                  // extreme browser zoom (e.g. ~33%) crops it more tightly.
+                  "relative overflow-hidden w-full h-[clamp(200px,56vw,520px)]"
               : "relative overflow-hidden w-full h-[400px] md:h-[520px]"
             : "relative rounded-3xl overflow-hidden h-[360px] md:h-[480px]"
         }
+        style={aspectRatio ? { aspectRatio } : undefined}
       >
         {images.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element
@@ -129,7 +140,9 @@ export default function SolutionsHero({
             key={src}
             src={src}
             alt={name}
-            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+            className={`absolute inset-0 w-full h-full transition-opacity duration-700 ${
+              objectFit === "contain" ? "object-contain" : "object-cover"
+            }`}
             style={{ opacity: i === index ? 1 : 0, objectPosition }}
           />
         ))}
