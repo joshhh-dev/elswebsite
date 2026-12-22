@@ -36,5 +36,8 @@
     "eslint-config-next": "15.5.4",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.14"
+  },
+  "overrides": {
+    "jose": "5.10.0"
   }
 }
