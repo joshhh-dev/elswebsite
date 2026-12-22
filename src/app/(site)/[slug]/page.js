@@ -7,6 +7,7 @@ import ProductItemsGrid from "@/app/components/ProductItemsGrid";
 import ProlsProductsSection from "@/app/components/ProlsProductsSection";
 import ProductInquiryForm from "@/app/components/ProductInquiryForm";
 import SolutionsHero from "@/app/components/SolutionsHero";
+import MuliContent from "@/app/components/MuliContent";
 import ProductPhotoHero from "@/app/components/ProductPhotoHero";
 import { SOLUTIONS_SEQUENCE, CLEANING_SOLUTIONS_SLUGS } from "@/lib/solutionsSequence";
 
@@ -293,7 +294,9 @@ export default async function ProductPage({ params }) {
           relatedProducts block already rendered inside ProductPhotoHero above
           (alongside the photo) — only relatedProducts still needs its own
           full-width section here. */}
-      {product.template === "split" ? (
+      {product.slug === "muli" ? (
+        <MuliContent blocks={product.blocks || []} subtitle={product.subtitle || ""} />
+      ) : product.template === "split" ? (
         <ProductSplitLayout
           blocks={product.blocks || []}
           relatedProducts={relatedProducts}
