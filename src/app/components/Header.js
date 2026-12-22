@@ -78,7 +78,7 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-200 shadow-sm">
-      <div className="flex items-center px-6 md:px-10 py-4 md:py-6">
+      <div className="flex items-center px-6 md:px-10 py-2 md:py-3">
         {/* ===== Logo (left) ===== */}
         <Link href="/" className="flex items-center shrink-0 group">
           <Image
@@ -86,7 +86,7 @@ export default function Header() {
             alt="ELS Philippines Inc."
             width={217}
             height={115}
-            className="h-9 md:h-11 w-auto object-contain transition-transform duration-500 group-hover:scale-110"
+            className="h-16 md:h-24 w-auto object-contain transition-transform duration-500 group-hover:scale-110"
           />
         </Link>
 
@@ -99,7 +99,7 @@ export default function Header() {
           <div className="flex items-center gap-8">
             <Link
               href="/"
-              className={`text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+              className={`text-base font-medium tracking-wide transition-colors ${navLinkClass(
                 pathname === "/"
               )}`}
             >
@@ -108,7 +108,7 @@ export default function Header() {
 
             <Link
               href="/quick-links/about"
-              className={`text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+              className={`text-base font-medium tracking-wide transition-colors ${navLinkClass(
                 pathname === "/quick-links/about"
               )}`}
             >
@@ -122,7 +122,7 @@ export default function Header() {
               onMouseLeave={() => scheduleCloseDropdown("products", setProductsOpen)}
             >
               <div
-                className={`flex items-center gap-1 text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+                className={`flex items-center gap-1 text-base font-medium tracking-wide transition-colors ${navLinkClass(
                   isProductActive || pathname === "/solutions"
                 )}`}
               >
@@ -136,7 +136,7 @@ export default function Header() {
                   suppressHydrationWarning
                 >
                   <ChevronDown
-                    size={16}
+                    size={20}
                     className={`transition-transform duration-300 ${productsOpen ? "rotate-180" : ""}`}
                   />
                 </button>
@@ -149,16 +149,16 @@ export default function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute left-0 top-full mt-3 w-[32rem] max-w-[90vw] rounded-xl border bg-white border-gray-200 shadow-xl overflow-hidden p-5 grid grid-cols-2 gap-x-6"
+                    className="absolute left-0 top-full mt-3 w-[36rem] max-w-[90vw] rounded-xl border bg-white border-gray-200 shadow-xl overflow-hidden p-6 grid grid-cols-2 gap-x-8"
                   >
                     {solutionsColumns.map((column, colIndex) => (
-                      <div key={colIndex} className="flex flex-col gap-5">
+                      <div key={colIndex} className="flex flex-col gap-6">
                         {column.map((entry) =>
                           !entry.items ? (
                             <Link
                               key={entry.label}
                               href={entry.href}
-                              className={`block text-sm font-semibold transition-colors ${navLinkClass(
+                              className={`block text-base font-semibold transition-colors ${navLinkClass(
                                 pathname === entry.href
                               )}`}
                             >
@@ -169,23 +169,23 @@ export default function Header() {
                               {entry.href ? (
                                 <Link
                                   href={entry.href}
-                                  className={`block text-sm font-semibold mb-2 transition-colors ${navLinkClass(
+                                  className={`block text-base font-semibold mb-2 transition-colors ${navLinkClass(
                                     pathname === entry.href
                                   )}`}
                                 >
                                   {entry.label}
                                 </Link>
                               ) : (
-                                <span className="block text-sm font-semibold mb-2 text-brand-navy">
+                                <span className="block text-base font-semibold mb-2 text-brand-navy">
                                   {entry.label}
                                 </span>
                               )}
-                              <div className="flex flex-col gap-1.5">
+                              <div className="flex flex-col gap-2">
                                 {entry.items.map((item) => (
                                   <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`text-sm transition-colors ${navLinkClass(
+                                    className={`text-base transition-colors ${navLinkClass(
                                       pathname === item.href
                                     )}`}
                                   >
@@ -207,14 +207,14 @@ export default function Header() {
           <div className="flex items-center gap-6">
             <Link
               href="/announcements"
-              className={`text-sm font-medium tracking-wide transition-colors ${navLinkClass(
+              className={`text-base font-medium tracking-wide transition-colors ${navLinkClass(
                 pathname === "/announcements"
               )}`}
             >
               Announcements
             </Link>
 
-            <Button href="/quick-links/contact" variant="primary" size="sm" rounded="full">
+            <Button href="/quick-links/contact" variant="primary" size="md" rounded="full">
               Contact us
             </Button>
 
@@ -226,7 +226,7 @@ export default function Header() {
               className="transition-colors text-gray-600 hover:text-brand-navy"
               suppressHydrationWarning
             >
-              <Search size={18} />
+              <Search size={22} />
             </button>
           </div>
         </nav>
@@ -240,7 +240,7 @@ export default function Header() {
           aria-controls="mobile-nav-panel"
           suppressHydrationWarning
         >
-          {menuOpen ? <X size={26} /> : <Menu size={26} />}
+          {menuOpen ? <X size={30} /> : <Menu size={30} />}
         </button>
       </div>
 
@@ -256,13 +256,13 @@ export default function Header() {
             transition={{ duration: 0.25 }}
             className="md:hidden overflow-hidden border-t bg-white border-gray-200"
           >
-            <div className="flex flex-col px-6 py-4">
+            <div className="flex flex-col px-6 py-5">
               {NAV_LINKS.slice(0, 1).map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className={`py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                  className={`py-3 text-lg font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
                     pathname === link.href
                   )}`}
                 >
@@ -272,7 +272,7 @@ export default function Header() {
 
               {/* Solutions (link + expandable submenu) */}
               <div
-                className={`flex items-center justify-between py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                className={`flex items-center justify-between py-3 text-lg font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
                   isProductActive || pathname === "/solutions"
                 )}`}
               >
@@ -288,7 +288,7 @@ export default function Header() {
                   suppressHydrationWarning
                 >
                   <ChevronDown
-                    size={18}
+                    size={22}
                     className={`transition-transform duration-300 ${mobileProductsOpen ? "rotate-180" : ""}`}
                   />
                 </button>
@@ -308,7 +308,7 @@ export default function Header() {
                           <Link
                             href={entry.href}
                             onClick={() => setMenuOpen(false)}
-                            className={`text-sm font-semibold block ${mobileLinkClass(
+                            className={`text-base font-semibold block ${mobileLinkClass(
                               pathname === entry.href
                             )}`}
                           >
@@ -320,24 +320,24 @@ export default function Header() {
                               <Link
                                 href={entry.href}
                                 onClick={() => setMenuOpen(false)}
-                                className={`text-sm font-semibold block mb-1.5 ${mobileLinkClass(
+                                className={`text-base font-semibold block mb-1.5 ${mobileLinkClass(
                                   pathname === entry.href
                                 )}`}
                               >
                                 {entry.label}
                               </Link>
                             ) : (
-                              <span className="text-sm font-semibold block mb-1.5 text-gray-700">
+                              <span className="text-base font-semibold block mb-1.5 text-gray-700">
                                 {entry.label}
                               </span>
                             )}
-                            <div className="flex flex-col gap-1.5 pl-3">
+                            <div className="flex flex-col gap-2 pl-3">
                               {entry.items.map((item) => (
                                 <Link
                                   key={item.href}
                                   href={item.href}
                                   onClick={() => setMenuOpen(false)}
-                                  className={`text-sm block ${mobileLinkClass(pathname === item.href)}`}
+                                  className={`text-base block ${mobileLinkClass(pathname === item.href)}`}
                                 >
                                   {item.label}
                                 </Link>
@@ -356,7 +356,7 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className={`py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                  className={`py-3 text-lg font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
                     pathname === link.href
                   )}`}
                 >
@@ -367,7 +367,7 @@ export default function Header() {
               <Link
                 href="/announcements"
                 onClick={() => setMenuOpen(false)}
-                className={`py-3 text-base font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
+                className={`py-3 text-lg font-medium border-b ${mobileBorderClass} ${mobileLinkClass(
                   pathname === "/announcements"
                 )}`}
               >
@@ -378,7 +378,7 @@ export default function Header() {
                 href="/quick-links/contact"
                 onClick={() => setMenuOpen(false)}
                 variant="primary"
-                size="sm"
+                size="md"
                 rounded="full"
                 className="mt-3"
               >
