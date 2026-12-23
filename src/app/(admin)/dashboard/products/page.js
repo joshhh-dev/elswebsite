@@ -688,7 +688,7 @@ function ProductEditor({ product, onSaved, onCancel, onDelete }) {
         <h3 style={{ margin: 0 }}>Our Products</h3>
       </div>
       <p className="subtitle" style={{ margin: "-12px 0 12px" }}>
-        Individual products under this department (e.g. specific LG washer/dryer models) — shown as
+        Individual products under this product page (e.g. specific LG washer/dryer models) — shown as
         their own section on the page.
       </p>
 
@@ -775,7 +775,7 @@ export default function ProductsPage() {
     return (
       <div className="dashboard">
         <button className="back-link" onClick={() => setEditingProduct(null)}>
-          ← Back to Departments
+          ← Back to Products
         </button>
         <ProductEditor
           product={editingProduct}
@@ -790,21 +790,21 @@ export default function ProductsPage() {
   return (
     <div className="dashboard">
       <div className="posts-header">
-        <h2>Departments</h2>
+        <h2>Products</h2>
         <button
           className="btn-primary posts-new-btn"
           onClick={() => setEditingProduct({ ...EMPTY_PRODUCT, order: products.length })}
         >
-          + New Department
+          + New Product
         </button>
       </div>
 
       {loading ? (
-        <p>Loading departments...</p>
+        <p>Loading products...</p>
       ) : products.length === 0 ? (
         <div className="empty-state">
-          <h2>No departments yet</h2>
-          <p>Create your first department page — hero image, tagline, and content blocks.</p>
+          <h2>No products yet</h2>
+          <p>Create your first product page — hero image, tagline, and content blocks.</p>
         </div>
       ) : (
         products.map((product) => (

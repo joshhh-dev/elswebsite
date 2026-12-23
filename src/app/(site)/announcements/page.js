@@ -14,6 +14,11 @@ export const metadata = {
 // sorting happens in JS afterwards, so no composite index is required.
 export const revalidate = 0; // always fetch fresh — this is admin-controlled content
 
+// Temporary: shows a "Coming Soon" placeholder in production only, so the
+// real page (and local dev work on it) is untouched — flip this back to
+// false once the page is ready to go live again.
+const SHOW_COMING_SOON = process.env.NODE_ENV === "production";
+
 function formatDate(timestamp) {
   if (!timestamp?.toDate) return "";
   return timestamp.toDate().toLocaleDateString("en-PH", {
@@ -22,6 +27,25 @@ function formatDate(timestamp) {
 }
 
 export default async function AnnouncementsPage() {
+  if (SHOW_COMING_SOON) {
+    return (
+      <main className="min-h-screen bg-gray-50 pt-40 md:pt-52 pb-20 px-5 md:px-12 lg:px-20 flex items-center">
+        <div className="max-w-xl mx-auto text-center">
+          <p className="text-sm font-semibold text-brand-blue uppercase tracking-wide mb-3">
+            Coming Soon
+          </p>
+          <h1 className="text-4xl md:text-5xl font-bold text-brand-navy mb-4">
+            Announcements
+          </h1>
+          <p className="text-gray-600">
+            We&apos;re putting the finishing touches on this page. Check back
+            soon for the latest updates from ELS Philippines Inc.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   let posts = [];
   try {
     const snapshot = await adminDb.collection("posts").where("status", "==", "published").get();

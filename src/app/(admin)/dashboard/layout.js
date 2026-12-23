@@ -174,7 +174,7 @@ export default function DashboardLayout({ children }) {
                     href="/dashboard/products"
                     className={pathname?.startsWith("/dashboard/products") ? "active" : ""}
                   >
-                    Departments
+                    Products
                   </Link>
                 </>
               )}
