@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaPaperPlane } from "react-icons/fa";
 import { toast, ToastContainer, Slide } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Button from "@/app/components/Button";
 
 export default function ContactUsPage() {
   const form = useRef();
@@ -57,87 +58,128 @@ export default function ContactUsPage() {
   };
 
   return (
-    <main className="relative min-h-screen flex flex-col overflow-hidden bg-gray-50">
+    <main className="bg-white text-gray-900">
       <ToastContainer />
 
       {/* ===== HERO SECTION ===== */}
       <motion.section
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="text-center py-20 px-6 md:px-12 bg-gradient-to-b from-blue-900 via-blue-800 to-blue-700 text-white"
+        className="max-w-5xl mx-auto px-6 pt-28 md:pt-36 pb-12 text-center"
       >
-        <h1 className="text-4xl md:text-6xl font-extrabold mb-4">
-          Contact <span className="text-blue-300">ELS Philippines Inc.</span>
+        <p className="text-sm font-semibold text-brand-blue uppercase tracking-wide mb-3">
+          Get in Touch
+        </p>
+        <h1 className="text-4xl md:text-5xl font-bold text-brand-navy mb-4">
+          Contact ELS Philippines Inc.
         </h1>
-        <p className="text-lg md:text-2xl max-w-3xl mx-auto text-gray-200">
+        <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
           Have a question about our products, services, or need expert advice?
-          We’re here to help you every step of the way.
+          We&apos;re here to help you every step of the way.
         </p>
       </motion.section>
 
       {/* ===== CONTACT SECTION ===== */}
       <motion.section
-        key="contact-section"
         initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="py-20 px-6 md:px-12 lg:px-20 bg-white flex-1"
+        className="bg-gray-50 py-16 md:py-20 px-6 md:px-12"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16">
-          {/* ===== LEFT: CONTACT FORM ===== */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <h2 className="text-3xl font-bold text-gray-800 mb-6">Inquire now</h2>
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 rounded-3xl overflow-hidden shadow-xl">
+          {/* ===== LEFT: CONTACT INFO (dark panel, matches sitewide inquiry-form pattern) ===== */}
+          <div className="bg-brand-navy text-white p-10 md:p-12 flex flex-col justify-center">
+            <span className="inline-block self-start bg-brand-blue text-white text-sm font-semibold px-5 py-2 rounded-full mb-6">
+              Contact Information
+            </span>
+            <h2 className="text-2xl md:text-3xl font-bold leading-tight mb-8">
+              We&apos;d love to hear from you.
+            </h2>
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <span className="shrink-0 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                  <FaPhoneAlt className="text-brand-cyan" />
+                </span>
+                <div>
+                  <p className="font-semibold">Phone</p>
+                  <p className="text-gray-300">+63 917 628 9839</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <span className="shrink-0 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                  <FaEnvelope className="text-brand-cyan" />
+                </span>
+                <div>
+                  <p className="font-semibold">Email</p>
+                  <p className="text-gray-300">Elsevents35@gmail.com</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <span className="shrink-0 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                  <FaMapMarkerAlt className="text-brand-cyan" />
+                </span>
+                <div>
+                  <p className="font-semibold">Office</p>
+                  <p className="text-gray-300">
+                    M4 & M5 Goldland Tower 10 Eisenhower St. Greenhills, San Juan City
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ===== RIGHT: CONTACT FORM ===== */}
+          <div className="bg-white p-10 md:p-12">
+            <h2 className="text-2xl font-bold text-brand-navy mb-6">Inquire now</h2>
             <form ref={form} onSubmit={sendEmail} className="space-y-5">
               <div>
-                <label className="block text-gray-700 font-semibold mb-2">Name</label>
+                <label className="block text-gray-700 font-semibold mb-2 text-sm">Name</label>
                 <input
                   type="text"
                   name="user_name"
                   placeholder="Your full name"
                   required
-                  className="w-full border text-black border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                  suppressHydrationWarning
+                  className="w-full border border-gray-300 bg-gray-100 text-gray-900 p-3 rounded-lg focus:ring-2 focus:ring-brand-blue outline-none transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-2">Email</label>
+                <label className="block text-gray-700 font-semibold mb-2 text-sm">Email</label>
                 <input
                   type="email"
                   name="user_email"
                   placeholder="you@example.com"
                   required
-                  className="w-full border text-black border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                  suppressHydrationWarning
+                  className="w-full border border-gray-300 bg-gray-100 text-gray-900 p-3 rounded-lg focus:ring-2 focus:ring-brand-blue outline-none transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-2">Message</label>
+                <label className="block text-gray-700 font-semibold mb-2 text-sm">Message</label>
                 <textarea
                   name="message"
                   rows="5"
                   placeholder="How can we help you?"
                   required
-                  className="w-full border text-black border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none"
+                  suppressHydrationWarning
+                  className="w-full border border-gray-300 bg-gray-100 text-gray-900 p-3 rounded-lg focus:ring-2 focus:ring-brand-blue outline-none transition-all resize-none"
                 ></textarea>
               </div>
 
-              {/* ===== BUTTON WITH ANIMATION ===== */}
-              <motion.button
-                whileHover={!sending ? { scale: 1.05 } : {}}
-                whileTap={!sending ? { scale: 0.97 } : {}}
-                transition={{ type: "spring", stiffness: 300 }}
+              <Button
                 type="submit"
                 disabled={sending}
-                className={`relative overflow-hidden w-full flex items-center justify-center gap-3 py-3 rounded-xl font-semibold text-lg transition-colors ${
-                  sending
-                    ? "bg-blue-800 cursor-not-allowed text-white"
-                    : "bg-blue-900 hover:bg-blue-800 text-white"
-                }`}
+                suppressHydrationWarning
+                variant="primary"
+                size="md"
+                rounded="full"
+                className="w-full relative overflow-hidden"
               >
                 {sending ? (
                   <div className="relative">
@@ -195,54 +237,15 @@ export default function ContactUsPage() {
                     Send Message
                   </>
                 )}
-              </motion.button>
+              </Button>
 
               {sending && (
-                <p className="text-sm text-blue-700 text-center mt-2 animate-pulse">
+                <p className="text-sm text-brand-blue text-center animate-pulse">
                   Sending your message...
                 </p>
               )}
             </form>
-          </motion.div>
-
-          {/* ===== RIGHT: CONTACT INFO ===== */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="bg-gray-50 border border-gray-200 rounded-2xl p-8 shadow-md"
-          >
-            <h3 className="text-2xl font-semibold text-gray-800 mb-6">
-              Contact Information
-            </h3>
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <FaPhoneAlt className="text-blue-600 text-2xl" />
-                <div>
-                  <p className="text-gray-800 font-semibold">Phone</p>
-                  <p className="text-gray-600">+63 917 628 9839</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <FaEnvelope className="text-blue-600 text-2xl" />
-                <div>
-                  <p className="text-gray-800 font-semibold">Email</p>
-                  <p className="text-gray-600">Elsevents35@gmail.com</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <FaMapMarkerAlt className="text-blue-600 text-2xl" />
-                <div>
-                  <p className="text-gray-800 font-semibold">Office</p>
-                  <p className="text-gray-600">
-                    M4 & M5 Goldland Tower 10 Eisenhower St. Greenhills, San Juan City
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </motion.section>
     </main>

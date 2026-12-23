@@ -57,18 +57,24 @@ export default async function AnnouncementsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 pt-40 md:pt-52 pb-20 px-5 md:px-12 lg:px-20">
+    <main className="min-h-screen bg-gray-50 pt-28 md:pt-36 pb-20 px-5 md:px-12 lg:px-20">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold text-black mb-10">Announcements</h1>
+        <h1 className="text-4xl md:text-5xl font-bold text-brand-navy mb-3">Announcements</h1>
+        <p className="text-gray-600 mb-10">
+          Stay up to date with the latest news, product updates, and company
+          announcements from ELS Philippines Inc.
+        </p>
 
         {posts.length === 0 ? (
-          <p className="text-gray-600">No announcements yet — check back soon.</p>
+          <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-600">
+            No announcements yet — check back soon.
+          </div>
         ) : (
           <div className="flex flex-col gap-12">
             {posts.map((post) => (
               <article
                 key={post.id}
-                className="bg-white rounded-2xl shadow-sm p-6 md:p-10 flex flex-col gap-5"
+                className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow p-6 md:p-10 flex flex-col gap-5"
               >
                 <div>
                   <h2 className="text-2xl md:text-3xl font-bold text-black mb-1">
