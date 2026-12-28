@@ -17,8 +17,9 @@ import { db } from "@/lib/firebase";
 import { useDashboard } from "@/lib/DashboardContext";
 import { logIfUnexpected } from "@/lib/logIfUnexpected";
 import { compressImageAndUpload } from "@/lib/imageCompress";
+import { POST_CATEGORIES } from "@/lib/postCategories";
 
-const EMPTY_POST = { title: "", blocks: [], status: "draft" };
+const EMPTY_POST = { title: "", blocks: [], status: "draft", category: "", pinned: false };
 
 function BlockEditor({ block, index, onChange, onRemove }) {
   const fileInputRef = useRef(null);
@@ -91,6 +92,10 @@ function BlockEditor({ block, index, onChange, onRemove }) {
 function PostEditor({ post, onSaved, onCancel, onDelete }) {
   const [title, setTitle] = useState(post.title);
   const [blocks, setBlocks] = useState(post.blocks);
+  const isCustomCategory = post.category && !POST_CATEGORIES.includes(post.category);
+  const [category, setCategory] = useState(isCustomCategory ? "Others" : post.category || "");
+  const [customCategory, setCustomCategory] = useState(isCustomCategory ? post.category : "");
+  const [pinned, setPinned] = useState(!!post.pinned);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -115,9 +120,12 @@ function PostEditor({ post, onSaved, onCancel, onDelete }) {
     setSaving(true);
     setError("");
     try {
+      const finalCategory = category === "Others" ? customCategory.trim() || "Others" : category;
       const data = {
         title: title.trim(),
         blocks,
+        category: finalCategory,
+        pinned,
         status,
         updatedAt: serverTimestamp(),
       };
@@ -147,6 +155,44 @@ function PostEditor({ post, onSaved, onCancel, onDelete }) {
           placeholder="Post title"
         />
       </div>
+
+      <div className="field">
+        <label htmlFor="postCategory">Category (optional)</label>
+        <select
+          id="postCategory"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="">No category</option>
+          {POST_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {category === "Others" && (
+        <div className="field">
+          <label htmlFor="postCustomCategory">Custom category name</label>
+          <input
+            id="postCustomCategory"
+            type="text"
+            value={customCategory}
+            onChange={(e) => setCustomCategory(e.target.value)}
+            placeholder="e.g. Partnerships"
+          />
+        </div>
+      )}
+
+      <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
+        <input
+          type="checkbox"
+          checked={pinned}
+          onChange={(e) => setPinned(e.target.checked)}
+        />
+        Pin this announcement to the top (Featured)
+      </label>
 
       <div className="post-blocks">
         {blocks.map((block, i) => (
@@ -267,8 +313,11 @@ export default function PostsPage() {
         posts.map((post) => (
           <div key={post.id} className="post-list-item" onClick={() => setEditingPost(post)}>
             <div>
-              <strong>{post.title}</strong>
-              <p className="inquiry-preview">{post.blocks?.length || 0} block(s)</p>
+              <strong>{post.pinned ? "📌 " : ""}{post.title}</strong>
+              <p className="inquiry-preview">
+                {post.blocks?.length || 0} block(s)
+                {post.category ? ` · ${post.category}` : ""}
+              </p>
             </div>
             <span className={`status-badge ${post.status === "published" ? "status-on" : ""}`}>
               {post.status === "published" ? "Published" : "Draft"}

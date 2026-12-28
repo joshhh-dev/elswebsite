@@ -117,8 +117,8 @@ export default function HomeContent({ solutions = [] }) {
       {/* ===== PRODUCT SECTION ===== */}
       {solutions.length > 0 && (
         <section className="relative py-20 px-5 md:px-12 lg:px-20 bg-gray-50">
-          {/* Heading + intro, side by side on desktop */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-end mb-10 max-w-9xl mx-auto">
+          {/* Heading + intro, stacked and left-aligned to match the section below */}
+          <div className="mb-10 max-w-9xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -126,7 +126,7 @@ export default function HomeContent({ solutions = [] }) {
               transition={{ duration: 1 }}
             >
               <span className="inline-block text-sm font-semibold tracking-widest text-brand-blue uppercase mb-3">
-                Our Departments
+                Our Products
               </span>
               <h2 className="text-4xl text-black md:text-6xl font-bold text-left">
                 Your turnkey solutions
@@ -138,7 +138,7 @@ export default function HomeContent({ solutions = [] }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: 0.2, duration: 1 }}
-              className="text-base text-gray-600 md:text-lg leading-relaxed"
+              className="text-base text-gray-600 md:text-lg leading-relaxed max-w-2xl mt-5"
             >
               35 years ago we saw how and where it should be. ELS Phils., Inc., is
               the premiere laundry supplier in the Philippines. We are partnered

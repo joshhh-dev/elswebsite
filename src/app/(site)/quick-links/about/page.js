@@ -5,6 +5,18 @@
 // core values) is text-only in the Figma source, so no new image assets were
 // needed here.
 
+import {
+  Eye,
+  Rocket,
+  ShieldCheck,
+  Handshake,
+  GraduationCap,
+  Lightbulb,
+  Award,
+  Users,
+  ClipboardCheck,
+} from "lucide-react";
+
 const STATS = [
   { value: "50,000+", label: "Project and Installations" },
   { value: "120,000+", label: "Equipment Supplied" },
@@ -15,13 +27,13 @@ const STATS = [
 ];
 
 const CORE_VALUES = [
-  "Integrity & Responsible Stewardship",
-  "Customer Commitment and Partnership",
-  "Mastery and Continuous Learning",
-  "Strategic Foresight and Sustainable Innovation",
-  "Excellence and Reliability",
-  "One Team, Shared Success",
-  "Discipline Execution and Accountability",
+  { label: "Integrity & Responsible Stewardship", icon: ShieldCheck },
+  { label: "Customer Commitment and Partnership", icon: Handshake },
+  { label: "Mastery and Continuous Learning", icon: GraduationCap },
+  { label: "Strategic Foresight and Sustainable Innovation", icon: Lightbulb },
+  { label: "Excellence and Reliability", icon: Award },
+  { label: "One Team, Shared Success", icon: Users },
+  { label: "Discipline Execution and Accountability", icon: ClipboardCheck },
 ];
 
 export default function AboutPage() {
@@ -29,7 +41,10 @@ export default function AboutPage() {
     <div className="bg-white text-gray-900">
       {/* ==== HERO ==== */}
       <section className="max-w-5xl mx-auto px-6 pt-28 md:pt-36 pb-16 text-center">
-        <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
+        <span className="inline-block text-sm font-semibold tracking-widest text-brand-blue uppercase mb-3">
+          About Us
+        </span>
+        <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-brand-navy mb-6">
           ABOUT ELS PHILS., INC.
         </h1>
         <p className="text-xl md:text-2xl font-semibold mb-8">
@@ -75,9 +90,11 @@ export default function AboutPage() {
           {STATS.map((stat) => (
             <div
               key={stat.label}
-              className="bg-gray-900 text-white rounded-2xl px-6 py-8"
+              className="bg-brand-navy text-white rounded-2xl px-6 py-8 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
             >
-              <div className="text-2xl md:text-3xl font-bold">{stat.value}</div>
+              <div className="text-2xl md:text-3xl font-bold text-brand-cyan">
+                {stat.value}
+              </div>
               <div className="text-sm text-gray-300 mt-1">{stat.label}</div>
             </div>
           ))}
@@ -89,8 +106,11 @@ export default function AboutPage() {
         <h2 className="text-2xl md:text-4xl font-bold text-center mb-12">
           OUR DIRECTION
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 text-center">
-          <div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-gray-50 rounded-2xl p-8 text-center">
+            <div className="w-12 h-12 rounded-full bg-brand-blue/10 flex items-center justify-center mx-auto mb-4">
+              <Eye className="w-6 h-6 text-brand-blue" />
+            </div>
             <h3 className="text-xl font-bold mb-3">VISION</h3>
             <p className="text-gray-700 leading-relaxed">
               ELS Phils, Inc, is the most innovative leader in the laundry and
@@ -99,7 +119,10 @@ export default function AboutPage() {
               needs.
             </p>
           </div>
-          <div>
+          <div className="bg-gray-50 rounded-2xl p-8 text-center">
+            <div className="w-12 h-12 rounded-full bg-brand-blue/10 flex items-center justify-center mx-auto mb-4">
+              <Rocket className="w-6 h-6 text-brand-blue" />
+            </div>
             <h3 className="text-xl font-bold mb-3">MISSION</h3>
             <p className="text-gray-700 leading-relaxed">
               We professionally empower our customers and partners by
@@ -115,15 +138,24 @@ export default function AboutPage() {
         <h2 className="text-2xl md:text-4xl font-bold text-center mb-12">
           CORE VALUES
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-10 text-center">
-          {CORE_VALUES.map((value, i) => (
-            <div key={value}>
-              <div className="text-brand-blue text-2xl font-bold mb-2">
-                {String(i + 1).padStart(2, "0")}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+          {CORE_VALUES.map((item, i) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.label}
+                className="bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow p-6 text-center"
+              >
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <Icon className="w-5 h-5 text-brand-blue" />
+                  <span className="text-brand-blue text-lg font-bold">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <p className="text-gray-700">{item.label}</p>
               </div>
-              <p className="text-gray-700">{value}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

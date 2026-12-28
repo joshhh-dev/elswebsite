@@ -1,5 +1,5 @@
 import { adminDb } from "@/lib/firebaseAdmin";
-import ContentBlock from "@/app/components/ContentBlock";
+import AnnouncementsFeed from "@/app/components/AnnouncementsFeed";
 
 export const metadata = {
   title: "Announcements | ELS Philippines Inc.",
@@ -49,9 +49,23 @@ export default async function AnnouncementsPage() {
   let posts = [];
   try {
     const snapshot = await adminDb.collection("posts").where("status", "==", "published").get();
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
     posts = snapshot.docs
       .map((d) => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0))
+      // Strip non-serializable Firestore Timestamp fields before handing
+      // this off to the client-side feed component — only plain
+      // values can cross the server/client boundary as props.
+      .map((post) => ({
+        id: post.id,
+        title: post.title,
+        blocks: post.blocks || [],
+        category: post.category || "",
+        featured: !!post.pinned,
+        formattedDate: formatDate(post.createdAt),
+        isNew: (post.createdAt?.toMillis?.() || 0) > now - SEVEN_DAYS_MS,
+      }));
   } catch (err) {
     console.error("Failed to load announcements:", err);
   }
@@ -65,31 +79,7 @@ export default async function AnnouncementsPage() {
           announcements from ELS Philippines Inc.
         </p>
 
-        {posts.length === 0 ? (
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-600">
-            No announcements yet — check back soon.
-          </div>
-        ) : (
-          <div className="flex flex-col gap-12">
-            {posts.map((post) => (
-              <article
-                key={post.id}
-                className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow p-6 md:p-10 flex flex-col gap-5"
-              >
-                <div>
-                  <h2 className="text-2xl md:text-3xl font-bold text-black mb-1">
-                    {post.title}
-                  </h2>
-                  <p className="text-sm text-gray-400">{formatDate(post.createdAt)}</p>
-                </div>
-
-                {(post.blocks || []).map((block, i) => (
-                  <ContentBlock key={i} block={block} index={i} />
-                ))}
-              </article>
-            ))}
-          </div>
-        )}
+        <AnnouncementsFeed posts={posts} />
       </div>
     </main>
   );

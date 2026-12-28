@@ -180,7 +180,7 @@ header {
     display: inline-block;
     overflow: hidden;
     white-space: nowrap;
-    border-right: 2px solid white;
+    border-right: 3px solid white;
     width: 0;
     animation:
       typing 4s steps(35, end) forwards,
@@ -267,6 +267,21 @@ header {
 }
 
 .field input:focus {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
+
+.field select {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: white;
+  outline: none;
+}
+
+.field select:focus {
   border-color: var(--brand-blue);
   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
 }

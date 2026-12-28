@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -79,6 +80,29 @@ function FooterLink({ href, children }) {
 }
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/newsletter-subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setStatus("success");
+      setEmail("");
+      setTimeout(() => setStatus("idle"), 4000);
+    } catch (err) {
+      console.error(err);
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 4000);
+    }
+  };
+
   return (
     <motion.footer
       initial={{ opacity: 0, y: 40 }}
@@ -118,19 +142,23 @@ export default function Footer() {
       </div>
 
       {/* ==== Newsletter bar ==== */}
-      {/* Decorative only for now — no email-capture backend wired up yet. */}
       <div className="border-t border-white/10 py-8 flex flex-col items-center text-center gap-4">
         <h3 className="text-base md:text-lg font-semibold text-white">
           Unlock exclusive updates. Subscribe to our newsletter
         </h3>
         <form
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={handleSubscribe}
           className="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md"
         >
           <input
             type="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email"
-            className="w-full sm:flex-1 rounded-full bg-white/5 border border-white/15 px-5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-white/30"
+            required
+            disabled={status === "sending"}
+            className="w-full sm:flex-1 rounded-full bg-white/5 border border-white/15 px-5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-white/30 disabled:opacity-60"
             suppressHydrationWarning
           />
           <Button
@@ -139,11 +167,18 @@ export default function Footer() {
             size="sm"
             rounded="full"
             className="shrink-0"
+            disabled={status === "sending"}
             suppressHydrationWarning
           >
-            Subscribe
+            {status === "sending" ? "Subscribing..." : "Subscribe"}
           </Button>
         </form>
+        {status === "success" && (
+          <p className="text-sm text-brand-cyan">Thanks for subscribing!</p>
+        )}
+        {status === "error" && (
+          <p className="text-sm text-red-400">Something went wrong. Please try again.</p>
+        )}
       </div>
 
       {/* ==== Solutions / Resources / Support columns ==== */}

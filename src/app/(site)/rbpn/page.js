@@ -78,9 +78,9 @@ export default function FindADealerPage() {
   {/* Gradient Overlay for readability */}
   <motion.div
     initial={{ opacity: 0 }}
-    animate={{ opacity: 0.45 }}
+    animate={{ opacity: 1 }}
     transition={{ duration: 2 }}
-    className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent -z-10"
+    className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-black/25 -z-10"
   />
 
   {/* Text container */}
@@ -100,7 +100,7 @@ export default function FindADealerPage() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 1.8 }}
-      className="text-2xl sm:text-3xl md:text-4xl text-gray-200 mt-4 drop-shadow-xl font-medium min-h-[50px]"
+      className="text-2xl sm:text-3xl md:text-4xl text-white mt-4 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] font-semibold min-h-[50px]"
       >
       {showTypewriter && (
         <span className="fade-in-typewriter animate-typing">
