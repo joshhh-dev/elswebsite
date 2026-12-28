@@ -16,6 +16,7 @@ import {
   Users,
   ClipboardCheck,
 } from "lucide-react";
+import CountUpNumber from "@/app/components/CountUpNumber";
 
 const STATS = [
   { value: "50,000+", label: "Project and Installations" },
@@ -93,7 +94,7 @@ export default function AboutPage() {
               className="bg-brand-navy text-white rounded-2xl px-6 py-8 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
             >
               <div className="text-2xl md:text-3xl font-bold text-brand-cyan">
-                {stat.value}
+                <CountUpNumber value={stat.value} />
               </div>
               <div className="text-sm text-gray-300 mt-1">{stat.label}</div>
             </div>

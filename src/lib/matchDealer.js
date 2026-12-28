@@ -32,13 +32,22 @@ export function matchDealer(locationName) {
   const location = getLocationByName(locationName);
   if (!location) return null;
 
+  // Only dealers with a formally assigned territory are eligible for this
+  // nearest-dealer routing — a dealer with no territories yet (e.g. newly
+  // onboarded, pending official coverage assignment) can still be reached
+  // directly via their own /rbpn/{slug} page, but shouldn't silently win
+  // general inquiry routing over a dealer whose territory actually covers
+  // the area just because their coordinates happen to be closer.
+  const eligibleDealers = rbpnDealers.filter((d) => d.territories?.length);
+
   let best = null;
-  for (const dealer of rbpnDealers) {
+  for (const dealer of eligibleDealers) {
     const d = distanceKm(location.lat, location.lng, dealer.lat, dealer.lng);
     if (!best || d < best.distanceKm) {
       best = { dealer, distanceKm: d };
     }
   }
+  if (!best) return null;
 
   return {
     dealer: best.dealer,

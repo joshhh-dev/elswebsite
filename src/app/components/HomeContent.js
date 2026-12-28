@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import Button from "./Button";
 import LocationTabs from "./LocationTabs";
+import CountUpNumber from "./CountUpNumber";
 
 const STATS = [
   {
@@ -309,7 +310,9 @@ export default function HomeContent({ solutions = [] }) {
               transition={{ duration: 0.5, delay: item.id * 0.1 }}
               className="bg-black text-white rounded-2xl p-8 shadow-lg flex flex-col justify-center"
             >
-              <h3 className="text-5xl md:text-6xl font-extrabold mb-3">{item.number}</h3>
+              <h3 className="text-5xl md:text-6xl font-extrabold mb-3">
+                <CountUpNumber value={item.number} />
+              </h3>
               <p className="text-lg leading-relaxed opacity-90">{item.text}</p>
             </motion.div>
           ))}

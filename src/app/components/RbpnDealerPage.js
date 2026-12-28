@@ -45,7 +45,7 @@ function InfoRow({ icon: Icon, label, children }) {
 
 /**
  * Shared dealer profile + inquiry form, rendered per RBPN dealer page
- * (src/app/rbpn/{slug}/page.js). Keeps all 19 dealer pages consistent and
+ * (src/app/rbpn/{slug}/page.js). Keeps all 20 dealer pages consistent and
  * pulling from the single rbpnDealers.js source of truth, instead of each
  * page re-implementing/hardcoding its own copy.
  *
@@ -188,6 +188,11 @@ export default function RbpnDealerPage({ slug }) {
             {dealer.email && (
               <InfoRow icon={FaEnvelope} label="Email Address">
                 {dealer.email}
+              </InfoRow>
+            )}
+            {dealer.address && (
+              <InfoRow icon={FaMapMarkerAlt} label="Office Address">
+                {dealer.address}
               </InfoRow>
             )}
             {dealer.facebook && (

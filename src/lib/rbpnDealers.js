@@ -364,6 +364,21 @@ export const rbpnDealers = [
     lng: 121.176,
     territories: ["Rizal"],
   },
+  {
+    slug: "sta-mesa",
+    regionColor: "blue",
+    area: "Sta. Mesa, Manila",
+    company: "Shanghai Oriental Textile Corporation",
+    aka: "SOIE",
+    address: "3212 1st St., Brgy. 601, Sta. Mesa, Manila",
+    phone: "+63 917 300 2648",
+    owner: "Amit Chotrani",
+    lat: 14.5972,
+    lng: 121.0087,
+    // No formally assigned coverage area yet on the official map — the
+    // RbpnDealerPage/territories fallback shows just `area` for them, and
+    // they won't be clickable from the interactive map until this is set.
+  },
 ];
 
 export function getDealerBySlug(slug) {
