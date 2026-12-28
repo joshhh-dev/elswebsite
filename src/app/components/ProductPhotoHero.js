@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import ContentBlock from "@/app/components/ContentBlock";
 
 // Photo-beside-text hero for the Cleaning Solutions machine pages
@@ -7,6 +10,11 @@ import ContentBlock from "@/app/components/ContentBlock";
 // full-bleed photo-banner-with-overlay-text hero every other product page
 // uses. Scoped in [slug]/page.js to CLEANING_SOLUTIONS_SLUGS minus the
 // clean-again hub (which keeps its own brand-banner hero).
+//
+// Phase 2 of the planned animations/transitions pass: this hero sits above
+// the fold (already in view on load), so it gets an immediate initial/
+// animate reveal rather than a whileInView scroll-trigger — same convention
+// as the Lagoon/RBPN hero reveals.
 export default function ProductPhotoHero({ name, tagline, image, logoUrl, blocks = [] }) {
   return (
     <section className="relative pt-28 md:pt-36 pb-16 px-6 md:px-12 lg:px-20 bg-white">
@@ -16,12 +24,23 @@ export default function ProductPhotoHero({ name, tagline, image, logoUrl, blocks
           // ratio scaled to the column width, with rounded-2xl applied
           // directly on the <img> so the curve clips the photo's own
           // bounding-box corners instead of a wrapper card's.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt={name} className="w-full h-auto rounded-2xl" />
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={image} alt={name} className="w-full h-auto rounded-2xl" />
+          </motion.div>
         ) : (
           <div />
         )}
-        <div className="flex flex-col gap-6">
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
+          className="flex flex-col gap-6"
+        >
           <div>
             {logoUrl ? (
               <>
@@ -37,7 +56,7 @@ export default function ProductPhotoHero({ name, tagline, image, logoUrl, blocks
           {blocks.map((block, i) => (
             <ContentBlock key={i} block={block} index={i} />
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
