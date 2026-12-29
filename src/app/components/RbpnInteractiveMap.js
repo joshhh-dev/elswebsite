@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { geoMercator, geoPath } from "d3-geo";
 import { rbpnDealers, getDealerBySlug } from "@/lib/rbpnDealers";
 
@@ -191,60 +192,84 @@ export default function RbpnInteractiveMap() {
     popoverPos &&
     Math.min(Math.max(anchor.y - popoverPos.top, 14), Math.max(popoverPos.height - 14, 14));
 
-  const desktopPopover = selected && anchor && (
-    <div
-      ref={popoverRef}
-      style={{
-        left: popoverPos ? popoverPos.left : anchor.x + POPOVER_GAP,
-        top: popoverPos ? popoverPos.top : anchor.y,
-        opacity: popoverPos ? 1 : 0,
-      }}
-      className="hidden md:block absolute z-20 w-64 rounded-xl border border-gray-200 bg-white p-4 shadow-2xl transition-opacity duration-150"
-    >
-      {popoverPos && (
-        <svg
-          width="14"
-          height="22"
-          viewBox="0 0 14 22"
-          aria-hidden="true"
-          className="absolute pointer-events-none"
-          style={
-            popoverPos.side === "right"
-              ? { left: -13, top: arrowTop - 11 }
-              : { right: -13, top: arrowTop - 11 }
-          }
+  const desktopPopover = (
+    <AnimatePresence>
+      {selected && anchor && (
+        <motion.div
+          key={selected.key}
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.92 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+          style={{
+            left: popoverPos ? popoverPos.left : anchor.x + POPOVER_GAP,
+            top: popoverPos ? popoverPos.top : anchor.y,
+          }}
+          className="hidden md:block absolute z-20 w-64"
         >
-          {popoverPos.side === "right" ? (
-            <path d="M14,0 L0,11 L14,22 Z" fill="#ffffff" stroke="#e5e7eb" />
-          ) : (
-            <path d="M0,0 L14,11 L0,22 Z" fill="#ffffff" stroke="#e5e7eb" />
-          )}
-        </svg>
+          <div
+            ref={popoverRef}
+            style={{ opacity: popoverPos ? 1 : 0 }}
+            className="relative rounded-xl border border-gray-200 bg-white p-4 shadow-2xl transition-opacity duration-150"
+          >
+            {popoverPos && (
+              <svg
+                width="14"
+                height="22"
+                viewBox="0 0 14 22"
+                aria-hidden="true"
+                className="absolute pointer-events-none"
+                style={
+                  popoverPos.side === "right"
+                    ? { left: -13, top: arrowTop - 11 }
+                    : { right: -13, top: arrowTop - 11 }
+                }
+              >
+                {popoverPos.side === "right" ? (
+                  <path d="M14,0 L0,11 L14,22 Z" fill="#ffffff" stroke="#e5e7eb" />
+                ) : (
+                  <path d="M0,0 L14,11 L0,22 Z" fill="#ffffff" stroke="#e5e7eb" />
+                )}
+              </svg>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              aria-label="Dismiss"
+              className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            >
+              ✕
+            </button>
+            {infoContent}
+          </div>
+        </motion.div>
       )}
-      <button
-        type="button"
-        onClick={() => setSelected(null)}
-        aria-label="Dismiss"
-        className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-      >
-        ✕
-      </button>
-      {infoContent}
-    </div>
+    </AnimatePresence>
   );
 
-  const mobileSheet = selected && (
-    <div className="md:hidden fixed inset-x-3 bottom-3 z-40 rounded-xl border border-gray-200 bg-white p-4 shadow-2xl">
-      <button
-        type="button"
-        onClick={() => setSelected(null)}
-        aria-label="Dismiss"
-        className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-      >
-        ✕
-      </button>
-      {infoContent}
-    </div>
+  const mobileSheet = (
+    <AnimatePresence>
+      {selected && (
+        <motion.div
+          key={selected.key}
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: "100%", opacity: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="md:hidden fixed inset-x-3 bottom-3 z-40 rounded-xl border border-gray-200 bg-white p-4 shadow-2xl"
+        >
+          <button
+            type="button"
+            onClick={() => setSelected(null)}
+            aria-label="Dismiss"
+            className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+          >
+            ✕
+          </button>
+          {infoContent}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 
   return (

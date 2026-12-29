@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import ContentBlock from "@/app/components/ContentBlock";
 
 // Long posts (more than this many blocks) start collapsed, with a
@@ -12,7 +13,8 @@ export default function AnnouncementCard({ post }) {
   const [expanded, setExpanded] = useState(false);
   const blocks = post.blocks || [];
   const hasMore = blocks.length > PREVIEW_BLOCK_COUNT;
-  const visibleBlocks = expanded || !hasMore ? blocks : blocks.slice(0, PREVIEW_BLOCK_COUNT);
+  const previewBlocks = blocks.slice(0, PREVIEW_BLOCK_COUNT);
+  const extraBlocks = hasMore ? blocks.slice(PREVIEW_BLOCK_COUNT) : [];
 
   return (
     <article
@@ -45,9 +47,26 @@ export default function AnnouncementCard({ post }) {
         </div>
       </div>
 
-      {visibleBlocks.map((block, i) => (
+      {previewBlocks.map((block, i) => (
         <ContentBlock key={i} block={block} index={i} />
       ))}
+
+      <AnimatePresence initial={false}>
+        {expanded && extraBlocks.length > 0 && (
+          <motion.div
+            key="extra-blocks"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="overflow-hidden flex flex-col gap-5"
+          >
+            {extraBlocks.map((block, i) => (
+              <ContentBlock key={i} block={block} index={i + PREVIEW_BLOCK_COUNT} />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {hasMore && (
         <button
