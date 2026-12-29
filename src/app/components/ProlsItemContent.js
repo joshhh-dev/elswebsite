@@ -26,7 +26,7 @@ export default function ProlsItemContent({ item, related, category, title }) {
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
               {item.image ? (
-                <div className="bg-gray-50 rounded-2xl p-10">
+                <div className="p-10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.image}
@@ -71,7 +71,7 @@ export default function ProlsItemContent({ item, related, category, title }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7 }}
-          className="py-16 px-6 md:px-12 lg:px-20 bg-surface-muted"
+          className="py-16 px-6 md:px-12 lg:px-20 bg-white"
         >
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center justify-between mb-8">

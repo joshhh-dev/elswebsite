@@ -233,6 +233,9 @@ export default async function ProductPage({ params }) {
       categories: Object.entries(categoryImages)
         .map(([name, image]) => ({ name, image, items: items.filter((i) => i.group === name) }))
         .filter((c) => c.items.length > 0),
+      // Pulled out of the generic ContentBlock loop below so it renders
+      // directly under the NxDoZ card instead of much earlier in the page.
+      calloutBlock: (product.blocks || []).find((b) => b.type === "callout"),
     };
   }
 
@@ -321,6 +324,8 @@ export default async function ProductPage({ params }) {
           >
             {(isCleaningMachine
               ? (product.blocks || []).filter((b) => b.type === "relatedProducts")
+              : product.slug === "prols-products"
+              ? (product.blocks || []).filter((b) => b.type !== "callout")
               : product.blocks || []
             ).map((block, i) => (
               <ContentBlock
@@ -339,7 +344,7 @@ export default async function ProductPage({ params }) {
       )}
 
       {product.slug === "prols" ? (
-        <section className="relative py-16 px-6 md:px-12 lg:px-20 bg-surface-muted">
+        <section className="relative py-16 px-6 md:px-12 lg:px-20 bg-white">
           <div className="max-w-6xl mx-auto text-center">
             <h2 className="text-2xl md:text-3xl font-bold text-brand-navy mb-10">
               Explore Our Business Solutions
@@ -362,6 +367,7 @@ export default async function ProductPage({ params }) {
         <ProlsProductsSection
           dosingItem={prolsProductsData.dosingItem}
           categories={prolsProductsData.categories}
+          calloutBlock={prolsProductsData.calloutBlock}
         />
       ) : (
         <ProductItemsGrid

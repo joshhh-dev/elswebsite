@@ -33,7 +33,7 @@ export default function ElectroluxItemContent({ item }) {
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
               {item.image ? (
-                <div className="bg-gray-50 rounded-2xl p-10">
+                <div className="p-10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.image}

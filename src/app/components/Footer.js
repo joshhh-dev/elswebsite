@@ -17,7 +17,6 @@ import Button from "./Button";
 // now their own column since they don't fit the reference footer's generic
 // "Corporate" column (ELS has no investor-relations/sustainability pages).
 const INDUSTRIES_LINKS = [
-  { name: "Articles", href: "/quick-links/article" },
   { name: "Laundry for Hospitality (HoReCa)", href: "/quick-links/horeca" },
   { name: "Laundry for Healthcare (Hospitals)", href: "/quick-links/hospitals" },
   { name: "Laundry for Spas, Gyms, and Salons", href: "/quick-links/spa" },

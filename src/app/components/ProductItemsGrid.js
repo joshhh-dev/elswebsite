@@ -39,7 +39,7 @@ export default function ProductItemsGrid({ items = [], detailBasePath }) {
     groups.length > 1 ? items.filter((item) => !item.group || item.group === effectiveGroup) : items;
 
   return (
-    <section className="relative py-16 px-6 md:px-12 lg:px-20 bg-surface-muted">
+    <section className="relative py-16 px-6 md:px-12 lg:px-20 bg-white">
       <div className="max-w-6xl mx-auto">
         <h2 className="text-2xl md:text-3xl font-bold text-brand-navy mb-10 text-center">
           Our Products
@@ -74,7 +74,7 @@ export default function ProductItemsGrid({ items = [], detailBasePath }) {
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-full h-48 object-contain bg-gray-50"
+                    className="w-full h-48 object-contain bg-white"
                   />
                 )}
                 <div className="p-6 flex-1 flex flex-col">
@@ -150,7 +150,7 @@ export default function ProductItemsGrid({ items = [], detailBasePath }) {
 
               {selected.image && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={selected.image} alt={selected.name} className="w-full max-h-96 object-contain bg-gray-50" />
+                <img src={selected.image} alt={selected.name} className="w-full max-h-96 object-contain bg-white" />
               )}
 
               <div className="p-6 md:p-8">

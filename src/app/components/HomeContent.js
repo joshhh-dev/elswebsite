@@ -117,7 +117,7 @@ export default function HomeContent({ solutions = [] }) {
 
       {/* ===== PRODUCT SECTION ===== */}
       {solutions.length > 0 && (
-        <section className="relative py-20 px-5 md:px-12 lg:px-20 bg-gray-50">
+        <section className="relative py-20 px-5 md:px-12 lg:px-20 bg-white">
           {/* Heading + intro, stacked and left-aligned to match the section below */}
           <div className="mb-10 max-w-9xl mx-auto">
             <motion.div

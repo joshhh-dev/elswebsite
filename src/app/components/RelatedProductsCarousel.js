@@ -57,7 +57,7 @@ export default function RelatedProductsCarousel({ items = [], basePath }) {
               <img
                 src={item.image}
                 alt={item.name}
-                className="w-full h-32 object-contain bg-gray-50"
+                className="w-full h-32 object-contain bg-white"
               />
             )}
             <div className="p-3">

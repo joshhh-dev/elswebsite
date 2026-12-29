@@ -149,7 +149,7 @@ export default function LaundryEssentialsItemContent({ item, siblings }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7 }}
-          className="py-16 px-6 md:px-12 lg:px-20 bg-surface-muted"
+          className="py-16 px-6 md:px-12 lg:px-20 bg-white"
         >
           <div className="max-w-6xl mx-auto">
             <div className="mb-8">
@@ -167,7 +167,7 @@ export default function LaundryEssentialsItemContent({ item, siblings }) {
                     <img
                       src={sibling.image}
                       alt={sibling.name}
-                      className="w-full h-32 object-contain bg-gray-50"
+                      className="w-full h-32 object-contain bg-white"
                     />
                   )}
                   <div className="p-4 flex-1 flex flex-col">

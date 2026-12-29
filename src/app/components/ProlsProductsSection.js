@@ -4,12 +4,16 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { X, ArrowRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { CalloutBlock } from "@/app/components/ProductBlocks";
 
 const PAGE_SIZE = 12; // a 4-col x 3-row grid on desktop — more than that pages/"carousels" to the next 12
 
 // "Our Products" section for /prols-products:
 // - a featured callout for the NxDoZ dosing system (text + photo, same as
-//   before)
+//   before), followed by the page's own CMS "callout" content block —
+//   pulled out of the generic ContentBlock loop above and rendered here
+//   instead, so it sits directly under the NxDoZ card like the reference
+//   design, rather than appearing much earlier in the page.
 // - a category-card picker (one photo card per group, e.g. "Retail and
 //   Commercial Laundry Products" / "Industrial Laundry Chemicals") — click
 //   one to highlight it and filter the grid below to that category
@@ -21,7 +25,7 @@ const PAGE_SIZE = 12; // a 4-col x 3-row grid on desktop — more than that page
 // and every grid card link to their own /prols-products/<slug> detail page
 // instead of opening a modal. The lightbox below is kept only as a fallback
 // for the unlikely case a future item is added without a slug.
-export default function ProlsProductsSection({ dosingItem, categories = [] }) {
+export default function ProlsProductsSection({ dosingItem, categories = [], calloutBlock }) {
   const [activeCategory, setActiveCategory] = useState(categories[0]?.name ?? null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -46,14 +50,14 @@ export default function ProlsProductsSection({ dosingItem, categories = [] }) {
   if (categories.length === 0 && !dosingItem) return null;
 
   return (
-    <section className="relative py-16 px-6 md:px-12 lg:px-20 bg-surface-muted">
+    <section className="relative py-16 px-6 md:px-12 lg:px-20 bg-white">
       <div className="max-w-6xl mx-auto">
         <h2 className="text-2xl md:text-3xl font-bold text-brand-navy mb-10 text-center">
           Our Products
         </h2>
 
         {dosingItem && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
             <div className="bg-white rounded-2xl border border-border-muted shadow-sm p-6 md:p-8 flex flex-col justify-center">
               <h3 className="text-xl font-semibold text-gray-900 mb-3">{dosingItem.name}</h3>
               {dosingItem.description && (
@@ -108,6 +112,12 @@ export default function ProlsProductsSection({ dosingItem, categories = [] }) {
           </div>
         )}
 
+        {dosingItem && calloutBlock && (
+          <div className="mb-16">
+            <CalloutBlock block={calloutBlock} />
+          </div>
+        )}
+
         {categories.length > 0 && (
           <>
             <div
@@ -126,7 +136,7 @@ export default function ProlsProductsSection({ dosingItem, categories = [] }) {
                       setSearch("");
                       setPage(0);
                     }}
-                    className={`group relative block rounded-2xl overflow-hidden h-40 shadow-sm transition-all ${
+                    className={`group relative block rounded-2xl overflow-hidden h-64 shadow-sm transition-all ${
                       active ? "ring-4 ring-brand-blue" : "hover:ring-2 hover:ring-brand-blue/50"
                     }`}
                   >
@@ -186,7 +196,7 @@ export default function ProlsProductsSection({ dosingItem, categories = [] }) {
                           <img
                             src={item.image}
                             alt={item.name}
-                            className="w-full h-40 object-contain bg-gray-50"
+                            className="w-full h-40 object-contain bg-white"
                           />
                         )}
                         <div className="p-4">
@@ -282,7 +292,7 @@ export default function ProlsProductsSection({ dosingItem, categories = [] }) {
                 <img
                   src={selected.image}
                   alt={selected.name}
-                  className="w-full max-h-96 object-contain bg-gray-50"
+                  className="w-full max-h-96 object-contain bg-white"
                 />
               )}
 
